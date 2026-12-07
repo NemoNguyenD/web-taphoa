@@ -1,0 +1,51 @@
+# ==========================================================
+#  THIẾT LẬP CHƯƠNG TRÌNH MỞ BÁN HÀNG
+#  - Mỗi dòng dạng:  TÊN = giá trị
+#  - Dòng bắt đầu bằng dấu # là ghi chú, máy bỏ qua
+#  - Sửa xong nhớ LƯU file (Ctrl + S)
+#  - MỞ BÁN HÀNG: nhấp đúp file  mo-ban-hang.pyw
+#    (tạo biểu tượng ngoài Desktop: chuột phải file đó → Gửi tới → Màn hình nền)
+#  - TẮT: bấm Alt + F4 trên từng cửa sổ.  Thoát toàn màn hình tạm: F11
+#  - Lần đầu mở: kết nối Google Sheet (link + PIN) 1 lần, lần sau tự nhớ
+# ==========================================================
+
+# 1) Đường link web bán hàng (GitHub Pages hoặc Netlify)
+LINK = https://ten-cua-ban.github.io/tap-hoa/
+
+# 2) Có mở màn hình cho khách xem không?   CO  hoặc  KHONG
+MAN_HINH_KHACH = CO
+
+# 3) Màn hình khách nằm ở màn hình số mấy (1 = màn hình chính, 2 = màn hình phụ)
+SO_MAN_HINH_KHACH = 2
+
+# 4) Màn hình thu ngân nằm ở màn hình số mấy (thường là 1)
+SO_MAN_HINH_THU_NGAN = 1
+
+# 5) Toàn màn hình (giống bấm F11)?   CO  hoặc  KHONG
+TOAN_MAN_HINH_THU_NGAN = CO
+TOAN_MAN_HINH_KHACH = CO
+
+# 6) Nếu máy chỉ có 1 màn hình mà vẫn bật màn hình khách:
+#    BO_QUA  = không mở màn hình khách
+#    VAN_MO  = vẫn mở (2 cửa sổ chồng lên nhau, ít dùng)
+NEU_CHI_1_MAN_HINH = BO_QUA
+
+# 7) Trình duyệt:  TU_DONG (ưu tiên Chrome, không có thì Edge),  CHROME,  EDGE
+TRINH_DUYET = TU_DONG
+
+# 8) Dùng hồ sơ trình duyệt riêng cho bán hàng?   CO  (nên để CO)
+#    Để 2 cửa sổ dùng chung dữ liệu và không lẫn với trình duyệt cá nhân.
+HO_SO_RIENG = CO
+
+# 9) Mở lại thì đóng các cửa sổ bán hàng cũ trước (tránh mở trùng)?   CO  hoặc  KHONG
+DONG_CUA_SO_CU = CO
+
+# 10) Chờ bao nhiêu giây cho trang mở xong rồi mới bấm F11 (máy chậm thì tăng lên 6–8)
+CHO_GIAY = 4
+
+# 11) Bật máy là tự mở bán hàng?   CO  hoặc  KHONG
+#     (đổi xong nhấp đúp mo-ban-hang.pyw 1 lần để áp dụng)
+TU_MO_KHI_BAT_MAY = KHONG
+
+# 12) Chạy thử: chỉ hiện ra các bước sẽ làm, không mở gì   CO  hoặc  KHONG
+CHAY_THU = KHONG
