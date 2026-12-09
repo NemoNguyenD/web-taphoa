@@ -6,11 +6,17 @@
 #  - MỞ BÁN HÀNG: nhấp đúp file  mo-ban-hang.pyw
 #    (tạo biểu tượng ngoài Desktop: chuột phải file đó → Gửi tới → Màn hình nền)
 #  - TẮT: bấm Alt + F4 trên từng cửa sổ.  Thoát toàn màn hình tạm: F11
-#  - Lần đầu mở: kết nối Google Sheet (link + PIN) 1 lần, lần sau tự nhớ
+#  - Lần đầu mở: nếu đã điền MAY_CHU (mục 1b) thì chỉ cần nhập mã PIN, lần sau tự nhớ
 # ==========================================================
 
 # 1) Đường link web bán hàng (GitHub Pages hoặc Netlify)
 LINK = https://ten-cua-ban.github.io/tap-hoa/
+
+# 1b) Link KẾT NỐI NHANH của cửa hàng (nên điền)
+#     Lấy trong app: ⚙️ Cài đặt → 🔧 Thiết lập → 🔗 Kết nối → 📲 Kết nối máy khác nhanh → 📋 Chép link
+#     Điền rồi thì lỡ mất dữ liệu trình duyệt (đổi máy, xóa lịch sử…), mở lại chỉ cần nhập MÃ PIN.
+#     Cũng có thể dán link máy chủ Apps Script (https://script.google.com/macros/s/…/exec). Không chứa mã PIN.
+MAY_CHU =
 
 # 2) Có mở màn hình cho khách xem không?   CO  hoặc  KHONG
 MAN_HINH_KHACH = CO

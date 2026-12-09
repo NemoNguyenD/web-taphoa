@@ -52,12 +52,16 @@ function doPost(e) {
     else if (yc.action === 'thongTinSaoLuu') kq = { ok: true, kq: _thongTinSaoLuu() };
     else if (yc.action === 'saoLuuNgay') kq = { ok: true, kq: saoLuu() };
     else if (yc.action === 'datManHinh' || yc.action === 'xemManHinh') kq = { ok: true, kq: _manHinhKhach(yc.action, yc.data || {}, cache) };
+    else if (yc.action === 'taiDuLieu' && yc.data && yc.data.v && yc.data.v === cache.get('dlv')) kq = { ok: true, kq: { giuNguyen: true, v: yc.data.v, luc: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') } }; // dữ liệu chưa đổi: trả lời ngay, không mở Sheet
     else {
-      var ghi = !!HANH_DONG_GHI[yc.action], lock = null;
+      var ghi = !!HANH_DONG_GHI[yc.action], lock = null, dlv = null;
+      if (yc.action === 'taiDuLieu') { dlv = cache.get('dlv') || _dlvMoi(cache); } // lấy phiên bản TRƯỚC khi đọc: có ai ghi giữa chừng thì lần sau tải lại
       if (ghi) { lock = LockService.getScriptLock(); lock.waitLock(25000); } // nhiều máy bán cùng lúc: xếp hàng
       try {
         var r = yc.action === 'luuTruNam' ? _luuTruNam(yc.data || {}, moDb()) : xuLy(yc.action, yc.data, moDb());
-        if (ghi) moDb().commit(); kq = { ok: true, kq: r };
+        if (ghi) { moDb().commit(); _dlvMoi(cache); }
+        if (dlv) r.v = dlv;
+        kq = { ok: true, kq: r };
       }
       finally { if (lock) lock.releaseLock(); }
       if (yc.action === 'doiCaiDat') cache.remove('pin');
@@ -67,6 +71,10 @@ function doPost(e) {
   }
   return ContentService.createTextOutput(JSON.stringify(kq)).setMimeType(ContentService.MimeType.JSON);
 }
+
+// Phiên bản dữ liệu: đổi mỗi lần ghi, để máy khác biết có cần tải lại không
+function _dlvMoi(cache) { var v = String(new Date().getTime()) + '-' + Math.floor(Math.random() * 1e6); cache.put('dlv', v, 21600); return v; }
+function _cotA1(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 
 // Màn hình khách: máy thu ngân gửi giỏ hàng lên bộ nhớ tạm (không ghi Sheet), máy khách hỏi về
 function _manHinhKhach(hd, d, cache) {
@@ -134,7 +142,8 @@ DbSheet.prototype.commit = function () {
     if (b.them.length) {
       var dau = b.sh.getLastRow() + 1, can = dau + b.them.length - 1 - b.sh.getMaxRows();
       if (can > 0) b.sh.insertRowsAfter(b.sh.getMaxRows(), can + 200);
-      b.cot.forEach(function (c, j) { if (!COT_SO[c]) b.sh.getRange(dau, j + 1, b.them.length, 1).setNumberFormat('@'); });
+      var a1 = []; b.cot.forEach(function (c, j) { if (!COT_SO[c]) a1.push(_cotA1(j + 1) + dau + ':' + _cotA1(j + 1) + (dau + b.them.length - 1)); });
+      if (a1.length) b.sh.getRangeList(a1).setNumberFormat('@'); // 1 lần gọi cho mọi cột chữ (trước đây mỗi cột 1 lần)
       b.sh.getRange(dau, 1, b.them.length, b.cot.length).setValues(b.them.map(dong));
     }
     b.xoa.sort(function (x, y) { return y - x; }).forEach(function (r) { b.sh.deleteRow(r); });

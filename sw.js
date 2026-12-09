@@ -1,5 +1,5 @@
 // Bộ nhớ đệm để mở app khi mất mạng. Đổi PHIEN_BAN mỗi lần cập nhật giao diện.
-const PHIEN_BAN = 'taphoa-997e03ef';
+const PHIEN_BAN = 'taphoa-979c6e3d';
 const LOI = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const THU_VIEN = [
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',

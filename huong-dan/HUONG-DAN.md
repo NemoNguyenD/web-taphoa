@@ -4,7 +4,16 @@ Hướng dẫn gồm 2 phần chính:
 - **Phần A – Cài đặt lần đầu** cho cửa hàng mới: dành cho **người cài đặt** (con cháu, người rành máy tính). Làm 1 lần, khoảng **45–60 phút**.
 - **Phần B – Sử dụng hằng ngày**: dành cho **người bán hàng**. Chữ to, làm theo từng bước.
 
-> Ảnh minh họa trong hướng dẫn nằm ở thư mục `anh-AI` cạnh file này.
+> Ảnh minh họa trong hướng dẫn nằm ở thư mục `anh` cạnh file này.
+
+> 🆕 **Có gì mới (09/12/2026)** — người cài đặt làm theo **Phần E** để cập nhật (lần này **có `Code.gs` mới**):
+> - **Camera quét nhanh hơn**, thêm nút **🔦 Đèn** và **🔍 Phóng to** (B2).
+> - **Máy quét mã vạch không còn bị khựng** khi có nhiều hàng; chuyển màn, tìm hàng nhanh hơn; app tự làm mới nhẹ hơn (B11).
+> - **Sai PIN không còn tự nhảy sang Cài đặt**, đơn bán lúc đó được giữ lại (B2 "Khi sai PIN", D).
+> - **⚙️ Cài đặt gọn lại**: hằng ngày chỉ thấy Cỡ chữ, Âm thanh, Tình trạng; phần làm 1 lần nằm trong **🔧 Thiết lập cửa hàng** (có PIN) (B10).
+> - **Màn hình cho khách**: chọn 1 trong 3 cách, có hướng dẫn từng bước (A8).
+> - **Kết nối máy mới bằng mã QR / link**, chỉ cần nhập PIN; lỡ xóa dữ liệu trình duyệt cũng chỉ cần mở lại link (A6).
+> - **Biểu tượng Bán hàng (mo-ban-hang)** có thêm dòng `MAY_CHU`: mất dữ liệu trình duyệt thì chỉ hỏi PIN (A11).
 
 ---
 
@@ -35,6 +44,7 @@ Hướng dẫn gồm 2 phần chính:
 - B8. Chốt ca cuối ngày
 - B9. Báo cáo tháng, xuất Excel
 - B10. Cài đặt
+- B11. Tốc độ
 
 **PHẦN C – VIỆC ĐỊNH KỲ** · **PHẦN D – XỬ LÝ SỰ CỐ** · **PHẦN E – CẬP NHẬT PHIÊN BẢN MỚI** · **PHỤ LỤC**
 
@@ -150,15 +160,15 @@ Camera điện thoại chỉ hoạt động khi trang chạy qua `https://`, nê
 
    ![Kết nối](anh/02-ket-noi.png)
 
-4. Vào **⚙️ Cài đặt**, làm lần lượt:
+4. Vào **⚙️ Cài đặt**. Màn này chỉ hiện **🔠 Cỡ chữ & âm thanh** và **📋 Tình trạng** cho dùng hằng ngày. Máy tính quầy chọn **A Lớn**; điện thoại để **A Vừa**. Bật **🌓 Tương phản cao** nếu thấy chữ còn mờ.
+5. Bấm **🔧 Thiết lập cửa hàng** (nhập mã PIN), bấm mở từng mục và làm lần lượt. Xong bấm **🔒 Đóng thiết lập**; rời màn Cài đặt thì phần này tự khóa lại.
 
-| Mục | Làm gì |
+| Mục trong 🔧 Thiết lập | Làm gì |
 |---|---|
-| 🔠 **Cỡ chữ** | Máy tính quầy chọn **A Lớn**; điện thoại để **A Vừa**. Bật **🌓 Tương phản cao** nếu thấy chữ còn mờ |
-| 🏪 **Cửa hàng** | Gõ **tên cửa hàng**. Ô "Đổi mã PIN": gõ **PIN mới 6 số** (không dùng 1234), rồi **💾 Lưu** |
-| 🏦 **Tài khoản nhận chuyển khoản** | Chọn ngân hàng, gõ số tài khoản và tên chủ tài khoản (không dấu), rồi **💾 Lưu tài khoản** |
-| ⏰ **Hạn sử dụng** | Số ngày báo trước khi hết hạn (mặc định 30) |
-| 🖥 **Màn hình khách** | Xem mục A8 |
+| 🏪 **Tên cửa hàng & mã PIN** | Gõ **tên cửa hàng**. Ô "Đổi mã PIN": gõ **PIN mới 6 số** (không dùng 1234), rồi **💾 Lưu** |
+| 🏦 **Tài khoản QR chuyển khoản** | Chọn ngân hàng, gõ số tài khoản và tên chủ tài khoản (không dấu), rồi **💾 Lưu tài khoản** |
+| ⏰ **Báo hạn sử dụng** | Số ngày báo trước khi hết hạn (mặc định 30) |
+| 🖥 **Màn hình cho khách** | Xem mục A8 |
 | 👤 **Người dùng máy này** | Gõ tên người hay dùng máy này (ghi vào lịch sử kiểm kho, chốt ca) |
 | 💾 **Sao lưu dữ liệu** | Bấm **🔄 Xem tình trạng**: phải thấy "✅ Đã bật tự sao lưu". Bấm **💾 Sao lưu ngay** 1 lần để thử |
 
@@ -171,7 +181,11 @@ Camera điện thoại chỉ hoạt động khi trang chạy qua `https://`, nê
 ## A6. Kết nối thêm máy, cài icon
 
 Trên **mỗi máy** (điện thoại, máy tính bảng, máy tính thứ 2):
-1. Mở đường link app, chọn **🔗 Kết nối Google Sheet**, dán link máy chủ, gõ PIN, rồi bấm **Lưu & kiểm tra**.
+1. **Cách nhanh (không phải dán link dài):** trên máy đã kết nối vào ⚙️ Cài đặt → 🔧 Thiết lập → 🔗 Kết nối → bấm **📲 Kết nối máy khác nhanh**. Máy mới quét mã QR bằng camera (hoặc mở link gửi qua Zalo), rồi **chỉ nhập mã PIN** → **🔗 Kết nối**.
+   - Cách thường: mở đường link app, chọn **🔗 Kết nối Google Sheet**, dán link máy chủ, gõ PIN, rồi bấm **Lưu & kiểm tra**.
+   - 💡 **Lưu link kết nối nhanh** (Zalo, ghi chú, dấu trang). Đổi trình duyệt hay lỡ xóa dữ liệu trình duyệt thì máy quên kết nối: chỉ cần mở lại link đó và nhập PIN. Link không chứa PIN, nhưng đừng đăng công khai.
+   ![Kết nối máy khác nhanh](anh/09-ket-noi-nhanh.png)
+   - Máy tính dùng file `mo-ban-hang`: dán link kết nối nhanh vào dòng `MAY_CHU` trong `cau-hinh.txt` (mục A11). Mỗi lần mở, nếu trình duyệt đã quên kết nối thì app chỉ hỏi mã PIN.
 2. **Cài icon như ứng dụng** (để lần sau mở nhanh, và mở được cả khi mất mạng):
    - **Android (Chrome)**: menu **⋮ → Cài đặt ứng dụng** (hoặc *Thêm vào màn hình chính*).
    - **iPhone (Safari)**: nút **Chia sẻ** (ô vuông có mũi tên) → **Thêm vào MH chính**.
@@ -201,21 +215,22 @@ Khách thấy được: danh sách hàng, **tổng tiền chữ to**, tiền th�
 
 **Cách 1: 1 máy tính, 2 màn hình** (không cần mạng, hiện ngay)
 1. Cắm màn hình phụ (hoặc TV qua HDMI), quay về phía khách.
-2. Ở màn 🛒 Bán hàng bấm **🖥 Màn hình khách**: một cửa sổ mới mở ra.
+2. ⚙️ Cài đặt → 🔧 Thiết lập → 🖥 Màn hình cho khách → chọn **🖥 Màn hình thứ 2** → bấm **🖥 Mở màn hình khách**: một cửa sổ mới mở ra.
 3. **Kéo cửa sổ đó sang màn hình 2**, rồi bấm **F11** để toàn màn hình.
 4. **Chỉ cần làm 1 lần lúc mở tiệm**: cửa sổ khách tự chuyển qua từng khách.
 - Trình duyệt chặn cửa sổ mới: bấm biểu tượng chặn popup trên thanh địa chỉ → **Luôn cho phép**.
 - **Nên dùng A11**: nhấp đúp 1 biểu tượng là tự mở cả 2 cửa sổ, đúng màn hình, toàn màn hình, không phải kéo hay bấm F11.
 
 **Cách 2: máy tính bảng / điện thoại cũ riêng cho khách** (cần mạng, chậm 1–3 giây)
-1. **Máy thu ngân**: ⚙️ Cài đặt → 🖥 Màn hình khách → tích **"Máy này (thu ngân) gửi giỏ hàng lên màn hình khách"**, gõ **Số quầy** (ví dụ `1`).
-2. **Máy của khách**: mở app → kết nối Google Sheet (link + PIN) → ⚙️ Cài đặt → gõ **cùng số quầy** → bấm **📱 Dùng máy NÀY làm màn hình khách**.
+1. **Máy thu ngân**: ⚙️ Cài đặt → 🔧 Thiết lập → 🖥 Màn hình cho khách → chọn **📱 Máy tính bảng / điện thoại riêng**. Máy tự bật gửi giỏ hàng (quầy 1).
+2. **Máy của khách**: mở app → kết nối Google Sheet (cùng link + PIN) → ⚙️ Cài đặt → 🔧 Thiết lập → 🖥 Màn hình cho khách → chọn **📱 Máy tính bảng / điện thoại riêng** → bấm **📱 Biến máy NÀY thành màn hình khách**.
+- Nhiều quầy: mở mục **"Cửa hàng có nhiều quầy?"**, gõ cùng số quầy ở máy thu ngân và màn hình khách của quầy đó.
 3. Chạm vào màn hình để bật toàn màn hình. Màn hình luôn sáng.
 - **Thoát** chế độ màn hình khách: chạm **5 lần liên tiếp vào góc trên bên phải** (chỗ giờ), rồi nhập mã PIN.
 
 ![Cài màn hình khách](anh/05-cai-man-hinh-khach.png)
 
-**Lời chào lúc chờ** (ví dụ khuyến mãi): ⚙️ Cài đặt → 🖥 Màn hình khách → Lời chào → **💾 Lưu lời chào**.
+**Lời chào lúc chờ** (ví dụ khuyến mãi): ⚙️ Cài đặt → 🔧 Thiết lập → 🖥 Màn hình cho khách → Lời chào → **💾 Lưu lời chào**.
 
 ## A9. Nhập dữ liệu ban đầu
 
@@ -264,7 +279,7 @@ Lúc mở bán ngày đầu, đếm tiền trong két để nhập vào **"Tiề
 | 2 | ↩ Trả hàng / Tìm hóa đơn → mở đơn vừa bán → **Hủy cả hóa đơn** | Tồn kho trở lại như cũ |
 | 3 | Thanh toán bằng 🏦 Chuyển khoản | Hiện mã QR. Thử quét bằng app ngân hàng (không cần chuyển thật): thấy đúng số tiền và tên chủ tài khoản |
 | 4 | Máy thứ 2 mở app | Thấy cùng danh sách hàng |
-| 5 | ⚙️ Cài đặt → 💾 Sao lưu ngay | Báo "✅ Đã sao lưu", có link bản sao lưu |
+| 5 | ⚙️ Cài đặt → 🔧 Thiết lập → 💾 Sao lưu ngay | Báo "✅ Đã sao lưu", có link bản sao lưu |
 | 6 | Tắt Wi-Fi, bán 1 đơn, bật lại | Báo "📴 Mất mạng: đã lưu tạm…", sau đó "Đã gửi lên: số …" |
 | 7 | 📊 Báo cáo | Thấy số liệu tháng này |
 
@@ -286,6 +301,7 @@ Thư mục `mo-ban-hang/` trong repo chỉ có **2 file**: `mo-ban-hang.pyw` (fi
 | Dòng | Ý nghĩa | Ví dụ |
 |---|---|---|
 | `LINK` | Link web bán hàng (mục A4) | `https://ten.github.io/tap-hoa/` |
+| `MAY_CHU` | Link kết nối nhanh (⚙️ Cài đặt → 🔧 Thiết lập → 🔗 Kết nối → 📲 Kết nối máy khác nhanh → 📋 Chép link). Mất dữ liệu trình duyệt thì chỉ cần nhập PIN | `https://ten.github.io/tap-hoa/#ms=AKfy…` |
 | `MAN_HINH_KHACH` | Mở màn hình khách? | `CO` / `KHONG` |
 | `SO_MAN_HINH_KHACH` | Màn khách là màn số mấy | `2` |
 | `TOAN_MAN_HINH_THU_NGAN`, `TOAN_MAN_HINH_KHACH` | Tự bấm F11 | `CO` |
@@ -324,7 +340,7 @@ Thanh menu gồm 6 mục: **🛒 Bán hàng · 📦 Sản phẩm · 🚚 Nhập 
 | Cách | Làm gì |
 |---|---|
 | **Máy quét** | Bắn mã: món vào giỏ, nghe "bíp". Bắn lại cùng mã thì số lượng +1 |
-| **Camera** 📷 | Bấm 📷, đưa mã vào khung (cách 10–20 cm). Camera **quét liên tục**: quét xong món này đưa luôn món khác. Mua nhiều cùng món: bấm **×2 / ×3 / ×5 / ×10** rồi quét. Xong bấm **✔ Xong** |
+| **Camera** 📷 | Bấm 📷, đưa mã vào khung (cách **15–25 cm**, gần quá camera không nét). Quét được máy **rung nhẹ + kêu bíp**. Camera **quét liên tục**: quét xong món này đưa luôn món khác. Mua nhiều cùng món: bấm **×2 / ×3 / ×5 / ×10** rồi quét. Chỗ tối: bấm **🔦 Đèn**. Mã nhỏ / khó nét: bấm **🔍 Phóng to** rồi để máy xa hơn một chút (máy nhớ lựa chọn). Hai nút này chỉ hiện nếu điện thoại hỗ trợ. Xong bấm **✔ Xong** |
 | **Gõ tên** | Gõ vài chữ, **không cần dấu** (ví dụ `mi`, `nuoc`), rồi chạm món trong danh sách gợi ý |
 | **⚡ Bán nhanh** | Chạm nút có hình (trứng, cốc nước…). Chạm 2 lần = 2 cái |
 
@@ -374,6 +390,11 @@ Bán xong, app hiện **"Đơn 0712-015"** (ngày 07/12, đơn thứ 15 trong ng
 
 ### Khi mất mạng
 Vẫn bán bình thường. App báo "📴 Mất mạng: đã lưu tạm", đơn hiện **"chờ số"**. Có mạng lại, app **tự gửi lên** và báo số đơn. **Đừng xóa dữ liệu trình duyệt** khi đang có đơn chờ.
+
+### Khi sai PIN (góc trên hiện 🔴 Sai mã PIN hoặc 🔒 Tạm khóa PIN)
+- App **không tự nhảy sang Cài đặt**, vẫn ở màn đang bán. **Vẫn bán được**: đơn được lưu tạm như lúc mất mạng, nhập đúng PIN thì tự gửi lên.
+- **🔴 Sai mã PIN**: PIN đã đổi ở máy khác → ⚙️ Cài đặt → 🔧 Thiết lập (lúc này không hỏi PIN) → 🔗 Kết nối → gõ PIN mới → **Lưu & kiểm tra**.
+- **🔒 Tạm khóa PIN**: có **máy khác** đang dùng PIN cũ, nhập sai nhiều lần nên máy chủ khóa cả cửa hàng 15 phút. Tìm máy đó (điện thoại, màn hình khách, máy tính) và nhập lại PIN đúng. Hết 15 phút app tự kết nối lại.
 
 ### Cảnh báo khi bán (chỉ thu ngân thấy)
 - ⚠️ **Tồn kho không đủ**: vẫn bán được, nhưng nên kiểm lại kho.
@@ -471,8 +492,40 @@ Chọn **tháng** để xem:
 
 ## B10. Cài đặt (tóm tắt)
 
+Màn **⚙️ Cài đặt** chia 2 phần:
+
+**Dùng hằng ngày (luôn hiện):**
+
 | Mục | Dùng để |
 |---|---|
+| 🔠 Cỡ chữ & âm thanh | Chữ to hơn, 🌓 tương phản cao, bật/tắt tiếng "bíp" (mỗi máy chọn riêng) |
+| 📋 Tình trạng | Xem nhanh: kết nối, tài khoản QR, màn hình khách, người dùng máy này. Có cảnh báo đỏ nếu chưa kết nối / sai PIN / đang dùng PIN 1234 |
+
+**🔧 Thiết lập cửa hàng (làm 1 lần, phải nhập PIN):** bấm nút → nhập PIN → bấm mở từng mục. Mỗi mục hiện sẵn giá trị đang dùng. Xong bấm **🔒 Đóng**; rời màn Cài đặt là tự khóa lại.
+
+| Mục | Dùng để |
+|---|---|
+| 🔗 Kết nối dữ liệu | Đổi link máy chủ / PIN trên máy này; **📲 Kết nối máy khác nhanh** (mã QR / link, mục A6); chuyển sang **🧪 Dùng thử** để tập |
+| 🏪 Tên cửa hàng & mã PIN | Tên cửa hàng, **đổi PIN** (các máy khác phải nhập PIN mới) |
+| 🏦 Tài khoản QR chuyển khoản | Để tạo mã QR |
+| 🖥 Màn hình cho khách | Mục A8 |
+| 👤 Người dùng máy này | Tên ghi vào lịch sử |
+| ⏰ Báo hạn sử dụng | Số ngày báo trước |
+| 💾 Sao lưu dữ liệu | Xem tình trạng, **Sao lưu ngay**, mở bản sao lưu |
+| 🗄 Lưu trữ năm cũ | Mục C |
+
+> Không hỏi PIN khi máy chưa kết nối, đang dùng thử, hoặc đang báo sai PIN (để vào nhập lại).
+
+![Cài đặt hằng ngày](anh/07-cai-dat-hang-ngay.png) ![Thiết lập cửa hàng](anh/08-thiet-lap-cua-hang.png)
+
+## B11. Tốc độ: app tự làm gì, bạn nên làm gì
+
+- **Tự làm mới**: mỗi phút app hỏi máy chủ "có gì mới không". Không ai sửa gì thì máy chủ trả lời ngay, không tải lại. 10 phút app tải đầy đủ 1 lần (phòng khi sửa tay trong Google Sheet). Muốn tải ngay: bấm ô trạng thái góc trên.
+- **Máy quét / gõ tìm**: đã tối ưu cho cửa hàng vài nghìn món, quét liên tục không bị khựng.
+- **Thanh toán**: mỗi đơn chờ máy chủ Google khoảng **1–3 giây** (tốc độ của Google, không đổi được). Mạng chậm/mất thì đơn tự lưu tạm, không phải chờ.
+- Nên: dùng **Chrome / Edge** bản mới; **cài icon** (A6) để mở nhanh; sau 1–2 năm làm **🗄 Lưu trữ năm cũ** (mục C) để Sheet gọn, app nhanh.
+
+---|---|
 | 🔠 Cỡ chữ · 🌓 Tương phản cao | Chữ to hơn, đậm hơn (mỗi máy chọn riêng) |
 | 🔗 Kết nối dữ liệu | Đổi link máy chủ / PIN trên máy này; chuyển sang **🧪 Dùng thử** để tập |
 | 🏪 Cửa hàng | Tên cửa hàng, **đổi PIN** (các máy khác phải nhập PIN mới) |
@@ -493,7 +546,7 @@ Chọn **tháng** để xem:
 | **Mỗi lần hàng về** | Nhập hàng (ghi giá nhập, hạn sử dụng) | 🚚 Nhập hàng |
 | **Cuối mỗi ngày / ca** | Chốt ca, đối chiếu két | 📊 Báo cáo → Chốt cuối ngày |
 | **Cuối ngày** | Lọc ⚠️ Sắp hết, ⏰ Sắp hết hạn để lên danh sách đặt hàng / xả hàng | 📦 Sản phẩm |
-| **Mỗi tuần** | *Tự động* sao lưu Chủ nhật 22h. Thỉnh thoảng vào xem tình trạng | ⚙️ Cài đặt → 💾 Sao lưu |
+| **Mỗi tuần** | *Tự động* sao lưu Chủ nhật 22h. Thỉnh thoảng vào xem tình trạng | ⚙️ Cài đặt → 🔧 Thiết lập → 💾 Sao lưu |
 | **Cuối tháng** | Xem lợi nhuận, **📥 Xuất Excel** lưu sổ sách | 📊 Báo cáo |
 | **1–3 tháng/lần** | Kiểm kho | 📦 Sản phẩm → 📋 Kiểm kho |
 | **Đầu năm mới** | **🗄 Lưu trữ năm cũ** (sau 1–2 năm dùng) | ⚙️ Cài đặt |
@@ -507,23 +560,24 @@ Chọn **tháng** để xem:
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | Nhấp "Ban hang" báo **"Chưa sửa LINK"** / **"Không tìm thấy Chrome"** | Chưa sửa `cau-hinh.txt` / máy chưa có Chrome, Edge | Sửa LINK (A11) / cài Chrome |
+| Nhấp "Ban hang" báo **"MAY_CHU … không đúng"** | Dán nhầm link | Chép lại link kết nối nhanh trong app, hoặc để trống `MAY_CHU` |
 | Nhấp "Ban hang" mở ra nhưng **không toàn màn hình**, hoặc **màn khách nằm sai màn** | Máy chậm / số màn hình khác | Tăng `CHO_GIAY`, đổi `SO_MAN_HINH_KHACH` |
 | Mở bằng "Ban hang" lại **hỏi kết nối** | Hồ sơ trình duyệt riêng chưa kết nối | Kết nối 1 lần (A5), lần sau tự nhớ |
 | Quét mã báo **"Mã chưa có"** dù đã khai báo | Bao bì mới / mã thùng chưa gắn | Chọn **🔗 Gắn vào hàng đã có** |
 | Máy quét bắn mà **không vào giỏ** | Đang ở màn khác, hoặc đang mở một hộp | Về 🛒 Bán hàng, đóng hộp đang mở, bấm vào ô quét |
 | Máy quét **gõ mã vào ô số lượng / ô tiền** | Con trỏ đang ở ô đó | App tự nhận ra mã vạch và hỏi lại số tiền lạ. Bấm "Sửa lại" |
 | **Camera không mở** | Chưa cho quyền, hoặc mở bằng file trực tiếp (không phải https) | Cho phép camera trong cài đặt trình duyệt; mở app bằng link https (A4) |
-| **🔴 Mất kết nối** | Mất mạng, hoặc link máy chủ sai | Kiểm tra mạng; ⚙️ Cài đặt → Lưu & kiểm tra lại. Vẫn bán được, đơn sẽ tự gửi |
+| **🔴 Mất kết nối** | Mất mạng, hoặc link máy chủ sai | Kiểm tra mạng; ⚙️ Cài đặt → 🔧 Thiết lập → 🔗 Kết nối → Lưu & kiểm tra lại. Vẫn bán được, đơn sẽ tự gửi |
 | **"⚠️ … hóa đơn chưa gửi lên"** | Đang mất mạng | Có mạng thì tự gửi; hoặc bấm **Gửi lại** |
-| **"Sai mã PIN"** | PIN đã đổi ở máy khác | ⚙️ Cài đặt → gõ PIN mới → Lưu & kiểm tra |
+| **"Sai mã PIN"** | PIN đã đổi ở máy khác (app **không** tự nhảy sang Cài đặt, chỉ báo ở góc trên) | ⚙️ Cài đặt → 🔧 Thiết lập (không hỏi PIN khi đang sai PIN) → 🔗 Kết nối → gõ PIN mới → Lưu & kiểm tra |
 | **"Tạm khóa 15 phút do nhập sai PIN quá nhiều lần"** | Sai PIN 30 lần (chống dò mã) | Chờ 15 phút rồi nhập đúng PIN |
 | **Quên PIN** | | Mở Google Sheet, trang **CaiDat**, dòng `pin`: xem hoặc sửa ở cột Giá trị. Máy chủ nhớ PIN cũ tối đa **10 phút** rồi mới dùng PIN mới |
 | Bán xong nhưng **tồn kho máy khác chưa đổi** | Máy khác tự cập nhật khoảng mỗi 1 phút | Bấm ô trạng thái để tải lại ngay |
 | Sau khi cập nhật, **giao diện vẫn là bản cũ** | Trình duyệt còn nhớ bản cũ | Tắt hẳn app, mở lại 1–2 lần; máy tính bấm **Ctrl + F5** |
 | **Không cài được icon** | Mở bằng file trực tiếp, hoặc không phải Chrome/Safari | Mở bằng link https; Android dùng Chrome, iPhone dùng Safari |
-| Màn hình khách **không cập nhật** (Cách 2) | Khác số quầy; chưa bật "gửi giỏ hàng"; mất mạng | Kiểm tra số quầy 2 máy giống nhau; bật ô gửi ở máy thu ngân |
+| Màn hình khách **không cập nhật** (Cách 2) | Khác số quầy; máy thu ngân chưa chọn "📱 Máy tính bảng / điện thoại riêng"; mất mạng; sai PIN | Máy thu ngân chọn 📱; kiểm tra số quầy 2 máy giống nhau; nhập lại PIN trên máy khách |
 | Màn hình khách **không mở được** (Cách 1) | Trình duyệt chặn popup | Cho phép popup cho trang này |
-| **Số liệu sai / lỡ sửa hỏng trong Sheet** | | ⚙️ Cài đặt → 💾 Sao lưu → mở bản sao lưu gần nhất, chép lại phần đúng |
+| **Số liệu sai / lỡ sửa hỏng trong Sheet** | | ⚙️ Cài đặt → 🔧 Thiết lập → 💾 Sao lưu → mở bản sao lưu gần nhất, chép lại phần đúng |
 | Cài đặt báo **"Chưa bật lịch tự sao lưu"** | Chưa chạy hàm bật lịch | Apps Script → chọn hàm **`batSaoLuuHangTuan`** → ▶ Chạy (1 lần) |
 | Máy chủ báo **"Thiếu trang …"** | Lỡ xóa / đổi tên trang trong Sheet | Đổi lại đúng tên, hoặc Apps Script → chạy lại **`caiDat`** (dữ liệu cũ giữ nguyên) |
 | **Đổi điện thoại / máy mới** | | Mở link app → kết nối (link máy chủ + PIN). Dữ liệu nằm trên Google Sheet nên không mất |
@@ -532,15 +586,23 @@ Chọn **tháng** để xem:
 
 # PHẦN E – CẬP NHẬT PHIÊN BẢN MỚI (người cài đặt)
 
-1. **Sao lưu trước**: ⚙️ Cài đặt → 💾 **Sao lưu ngay**.
+1. **Sao lưu trước**: ⚙️ Cài đặt → 🔧 Thiết lập → 💾 Sao lưu dữ liệu → **Sao lưu ngay**.
 2. **Máy chủ** (nếu có `Code.gs` mới):
    - Apps Script: xóa hết nội dung `Code.gs`, dán bản mới, rồi **💾 Lưu**.
    - Chọn hàm **`caiDat`** → **▶ Chạy** (thêm cột / trang mới nếu có; dữ liệu cũ **giữ nguyên**). Google hỏi quyền thì **Cho phép**.
    - **Triển khai → Quản lý triển khai** (*Manage deployments*) → bấm ✏️ → Phiên bản: **Phiên bản mới** (*New version*) → **Triển khai**. **Đường link giữ nguyên**, không phải nhập lại trên các máy.
 3. **Giao diện** (nếu có `index.html` / `sw.js` mới):
-   - GitHub: vào repository → **Add file → Upload files** → kéo các file mới vào (ghi đè) → **Commit changes**. Chờ 1–2 phút.
+   - GitHub (trên web): vào repository → **Add file → Upload files** → kéo các file mới vào (ghi đè) → **Commit changes**. Chờ 1–2 phút.
+   - GitHub (dùng Git trên máy, thư mục repo): mở PowerShell / Git Bash trong thư mục repo rồi chạy:
+     ```
+     git add -A
+     git commit -m "Cập nhật: <ghi ngắn nội dung>"
+     git push
+     ```
+     Kiểm tra trước bằng `git status` (xem file nào đổi). Chờ 1–2 phút để GitHub Pages cập nhật.
    - Netlify: kéo thả lại cả thư mục bộ cài vào trang của site (*Deploys*).
 4. Trên mỗi máy: **tắt hẳn app rồi mở lại** (1–2 lần) để nhận bản mới.
+5. Máy tính dùng biểu tượng Bán hàng (A11): chép đè `mo-ban-hang.pyw` mới; mở `cau-hinh.txt` cũ, thêm dòng `MAY_CHU = <link kết nối nhanh>` (giữ các dòng cũ).
 
 > ⚠️ Nếu chỉ dán `Code.gs` mà **quên bước "Phiên bản mới"**, máy chủ vẫn chạy bản cũ.
 

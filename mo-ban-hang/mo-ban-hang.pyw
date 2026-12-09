@@ -9,6 +9,7 @@ MỞ BÁN HÀNG TẠP HÓA: nhấp đúp là chạy.
 Chỉ dùng thư viện có sẵn của Python 3.8+ (không cần cài thêm).
 """
 import os
+import re
 import sys
 import time
 import subprocess
@@ -21,6 +22,7 @@ NHAT_KY = []  # chỉ giữ trong bộ nhớ, dùng cho CHAY_THU
 
 MAC_DINH = {
     'LINK': '',
+    'MAY_CHU': '',
     'MAN_HINH_KHACH': 'KHONG',
     'SO_MAN_HINH_KHACH': '2',
     'SO_MAN_HINH_THU_NGAN': '1',
@@ -98,6 +100,34 @@ def link_man_hinh_khach(link):
         link, neo = link.split('#', 1)
         neo = '#' + neo
     return link + ('&' if '?' in link else '?') + 'manhinh=khach' + neo
+
+
+def ma_may_chu(gia_tri):
+    """Lấy mã máy chủ Apps Script từ: link kết nối nhanh (#ms=…), link máy chủ (…/macros/s/<mã>/exec) hoặc chỉ mã."""
+    v = (gia_tri or '').strip()
+    if not v:
+        return ''
+    m = re.search(r'[#&?]ms=([\w-]{20,})', v) or re.search(r'/macros/s/([\w-]{20,})/', v)
+    if m:
+        return m.group(1)
+    return v if re.fullmatch(r'[\w-]{20,}', v) else None
+
+
+def tach_link(link):
+    """Tách link web và mã máy chủ nếu LINK đã là link kết nối nhanh."""
+    link = (link or '').strip()
+    ma = ''
+    if '#' in link:
+        link, neo = link.split('#', 1)
+        m = re.search(r'(?:^|&)ms=([\w-]{20,})', neo)
+        if m:
+            ma = m.group(1)
+    return link, ma
+
+
+def link_thu_ngan(link, ma):
+    """Gắn mã máy chủ vào link: mất dữ liệu trình duyệt thì app chỉ hỏi mã PIN (không chứa PIN)."""
+    return link + '#ms=' + ma if ma else link
 
 
 def kiem_tra_link(link):
@@ -372,8 +402,13 @@ def chay(tham_so):
                 mo_khach = False
                 ghi_nhat_ky('Không thấy màn hình số %s cho khách → không mở màn hình khách (NEU_CHI_1_MAN_HINH = BO_QUA)' % cfg['SO_MAN_HINH_KHACH'])
 
-    link = cfg['LINK'].strip()
-    hwnd_tn = mo_cua_so(trinh_duyet, link, ho_so, vung_tn, la_co(cfg['TOAN_MAN_HINH_THU_NGAN']), cho_giay, chay_thu)
+    link, ma = tach_link(cfg['LINK'])
+    ma_cfg = ma_may_chu(cfg['MAY_CHU'])
+    if ma_cfg is None:
+        thong_bao('MAY_CHU trong cau-hinh.txt không đúng.\nHãy dán link kết nối nhanh lấy trong app (⚙️ Cài đặt → 🔧 Thiết lập → 🔗 Kết nối → 📲 Kết nối máy khác nhanh → 📋 Chép link), hoặc để trống.\n\nFile thiết lập: ' + FILE_CAU_HINH, loi=True); return 1
+    ma = ma_cfg or ma
+    ghi_nhat_ky('Mã máy chủ: ' + (ma[:10] + '…' if ma else '(không có: mất dữ liệu trình duyệt thì phải dán lại link máy chủ)'))
+    hwnd_tn = mo_cua_so(trinh_duyet, link_thu_ngan(link, ma), ho_so, vung_tn, la_co(cfg['TOAN_MAN_HINH_THU_NGAN']), cho_giay, chay_thu)
     if mo_khach:
         time.sleep(1)
         mo_cua_so(trinh_duyet, link_man_hinh_khach(link), ho_so, vung_kh, la_co(cfg['TOAN_MAN_HINH_KHACH']), cho_giay, chay_thu)

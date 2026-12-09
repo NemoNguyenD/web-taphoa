@@ -135,6 +135,8 @@ html.tuongPhan input,html.tuongPhan select{border-color:#55615a}html.tuongPhan t
 #hoiNut{display:flex;gap:12px}#hoiNut .nut{flex:1;min-height:70px;font-size:22px}
 #hoiNut .nut.nguyHiem{background:#b3261e;color:#fff}
 @media(max-width:600px){#hoiNut{flex-direction:column-reverse}}
+details.nhom{padding:0}details.nhom>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;min-height:56px;font-size:18px;font-weight:700}details.nhom>summary::-webkit-details-marker{display:none}details.nhom>summary::before{content:"▸";color:var(--xanh);margin-right:-4px}details.nhom[open]>summary::before{content:"▾"}details.nhom>summary>span:first-child{flex:1}details.nhom[open]>summary{border-bottom:1px solid var(--vien)}details.nhom>:not(summary){margin-left:14px;margin-right:14px}details.nhom[open]{padding-bottom:14px}.tomTat{font-weight:400;font-size:14px;color:var(--nhat)}.tomTatDs{display:grid;gap:6px;font-size:16px}.tomTatDs .canh{color:var(--do);font-weight:600}
+.chonMhk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}.chonMhk .nut{flex-direction:column;font-size:26px;min-height:96px;line-height:1.2;text-align:center}.chonMhk .nut span{font-size:15px}.chonMhk .nut.on{background:var(--xanh);color:#fff}.buocMhk{background:var(--xanh2);border-radius:12px;padding:10px 14px;margin-top:10px}.buocMhk ol{margin:6px 0 10px;padding-left:22px;line-height:1.6}@media(max-width:600px){.chonMhk{grid-template-columns:1fr}.chonMhk .nut{flex-direction:row;min-height:60px;justify-content:flex-start;gap:12px;text-align:left}}
 .coChu{display:flex;gap:8px}.coChu .nut{flex:1}.coChu .nut.on{background:var(--xanh);color:#fff}
 /* ===== Màn hình khách ===== */
 #mhk{display:none;position:fixed;inset:0;z-index:100;background:#0f3d26;color:#fff;font-size:clamp(16px,2.4vw,28px);overflow:hidden}
@@ -177,7 +179,13 @@ tr.huy td{color:#aaa;text-decoration:line-through}
 <section id="m-chao" class="man chao">
   <div class="the">
     <h2 style="margin-top:0">👋 Chào mừng!</h2>
-    <p>Chọn cách dùng:</p>
+    <div id="chaoPin" hidden style="margin-bottom:16px">
+      <p style="margin-top:0">✅ Đã có sẵn link máy chủ của cửa hàng. <b>Chỉ cần nhập mã PIN:</b></p>
+      <div class="cot"><label>🔑 Mã PIN cửa hàng</label><input id="chaoPinO" inputmode="numeric" type="password" autocomplete="current-password" placeholder="VD: 246810"></div>
+      <button class="nut chinh lon" style="margin-top:10px" onclick="ketNoiNhanh()">🔗 Kết nối</button>
+      <p class="mo" style="margin-bottom:0">Hoặc chọn cách khác bên dưới.</p>
+    </div>
+    <p id="chaoChon">Chọn cách dùng:</p>
     <button class="nut chinh lon" onclick="moManCaiDat()">🔗 Kết nối Google Sheet<br><small style="font-weight:400;font-size:14px">Nhiều máy dùng chung dữ liệu (nên chọn)</small></button>
     <button class="nut lon" onclick="batDemo()">🧪 Dùng thử trên máy này<br><small style="font-weight:400;font-size:14px">Có sẵn hàng mẫu, dữ liệu chỉ nằm trên máy này</small></button>
   </div>
@@ -286,31 +294,38 @@ tr.huy td{color:#aaa;text-decoration:line-through}
 <!-- ===== CÀI ĐẶT ===== -->
 <section id="m-cd" class="man">
   <div class="the">
-    <h2 style="margin-top:0">🔠 Cỡ chữ (dễ nhìn)</h2>
+    <h2 style="margin-top:0">🔠 Cỡ chữ & âm thanh</h2>
     <div class="coChu"><button class="nut" data-co="vua" onclick="datCoChu('vua')" style="font-size:18px">A Vừa</button><button class="nut" data-co="lon" onclick="datCoChu('lon')" style="font-size:22px">A Lớn</button><button class="nut" data-co="ratLon" onclick="datCoChu('ratLon')" style="font-size:26px">A Rất lớn</button></div>
     <label style="display:flex;gap:10px;align-items:center;color:var(--chu);margin-top:12px"><input type="checkbox" id="cdTP" style="width:26px;min-height:26px"> 🌓 Tương phản cao (chữ đen hơn, viền đậm hơn)</label>
     <p class="mo">Mỗi máy chọn riêng. Máy điện thoại nhỏ nên để "Vừa".</p>
+    <label style="display:flex;gap:10px;align-items:center;color:var(--chu)"><input type="checkbox" id="cdBip" style="width:24px;min-height:24px"> Kêu "bíp" khi quét mã</label>
   </div>
-  <div class="the">
-    <h2 style="margin-top:0">🔗 Kết nối dữ liệu</h2>
+  <div class="the" id="cdTinhTrang">
+    <h2 style="margin-top:0">📋 Tình trạng</h2>
+    <div id="cdTomTat" class="tomTatDs"></div>
+    <button class="nut chinh" id="nutThietLap" style="width:100%;margin-top:12px;flex-direction:column" onclick="moThietLap()">🔧 Thiết lập cửa hàng<small style="font-weight:400">Chỉ cần làm 1 lần: kết nối, tài khoản QR, màn hình khách, sao lưu…</small></button>
+  </div>
+  <div id="cdThietLap" hidden>
+    <div class="hang" style="justify-content:space-between;align-items:center;margin:4px 0 10px"><h2 style="margin:0">🔧 Thiết lập cửa hàng</h2><button class="nut" onclick="dongThietLap()">🔒 Đóng</button></div>
+    <p class="mo" style="margin-top:0">Bấm vào từng mục để mở. Thay đổi ở đây ít khi cần làm lại.</p>
+  <details class="the nhom" id="tl-ketnoi"><summary><span>🔗 Kết nối dữ liệu</span><span class="tomTat" id="tt-ketnoi"></span></summary>
     <div class="cot"><label>🔗 Đường link máy chủ (Apps Script)</label><input id="cdUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
     <div class="cot" style="margin-top:10px"><label>🔑 Mã PIN cửa hàng</label><input id="cdPin" inputmode="numeric" type="password" placeholder="VD: 1234"></div>
     <div class="hang" style="margin-top:12px">
       <button class="nut chinh" onclick="luuKetNoi()">💾 Lưu & kiểm tra</button>
       <button class="nut" onclick="batDemo()">🧪 Chuyển sang dùng thử</button>
     </div>
+    <button class="nut" id="nutLinkKN" style="width:100%;margin-top:10px;flex-direction:column" onclick="moLinkKetNoi()">📲 Kết nối máy khác nhanh (mã QR / link)<small style="font-weight:400">Máy mới chỉ cần quét mã rồi nhập PIN, không phải dán link dài</small></button>
     <p class="mo" id="cdCheDo"></p>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">🏪 Cửa hàng</h2>
+  </details>
+  <details class="the nhom" id="tl-cuahang"><summary><span>🏪 Tên cửa hàng & mã PIN</span><span class="tomTat" id="tt-cuahang"></span></summary>
     <div class="hang">
       <div class="cot"><label>🏪 Tên cửa hàng</label><input id="cdTen"></div>
       <div class="cot"><label>🔑 Đổi mã PIN (để trống nếu không đổi)</label><input id="cdPinMoi" inputmode="numeric" type="password"></div>
     </div>
     <button class="nut chinh" style="margin-top:12px" onclick="luuCuaHang()">💾 Lưu</button>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">🏦 Tài khoản nhận chuyển khoản (mã QR)</h2>
+  </details>
+  <details class="the nhom" id="tl-nganhang"><summary><span>🏦 Tài khoản QR chuyển khoản</span><span class="tomTat" id="tt-nganhang"></span></summary>
     <div class="luoiForm">
       <div class="cot full"><label>🏦 Ngân hàng</label><select id="cdNH"></select></div>
       <div class="cot"><label>🔢 Số tài khoản</label><input id="cdSoTK" inputmode="numeric"></div>
@@ -318,45 +333,64 @@ tr.huy td{color:#aaa;text-decoration:line-through}
     </div>
     <button class="nut chinh" style="margin-top:12px" onclick="luuNganHang()">💾 Lưu tài khoản</button>
     <p class="mo">Khách quét mã QR bằng app ngân hàng, số tiền được điền sẵn. Hãy kiểm tra tiền đã vào tài khoản trước khi bấm Xong.</p>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">🖥 Màn hình khách</h2>
-    <p class="mo" style="margin-top:0">Khách xem được hàng, tổng tiền, tiền thối, mã QR chuyển khoản.</p>
-    <p style="margin:6px 0"><b>Cách 1 – 1 máy tính, 2 màn hình:</b> bấm nút dưới, kéo cửa sổ mới sang màn hình 2, bấm <b>F11</b>. Cập nhật ngay, không cần mạng.</p>
-    <button class="nut chinh" onclick="moCuaSoKhach()">🖥 Mở màn hình khách (cửa sổ mới)</button>
-    <p style="margin:14px 0 6px"><b>Cách 2 – thêm máy tính bảng / điện thoại riêng cho khách:</b> cần mạng, chậm khoảng 1–3 giây.</p>
-    <label style="display:flex;gap:10px;align-items:center;color:var(--chu)"><input type="checkbox" id="cdMhkGui" style="width:24px;min-height:24px"> Máy này (thu ngân) gửi giỏ hàng lên màn hình khách</label>
-    <div class="luoiForm" style="margin-top:10px">
-      <div class="cot"><label>Số quầy (máy thu ngân và màn hình khách phải giống nhau)</label><input id="cdMhkKenh" inputmode="numeric" value="1"></div>
-      <div class="cot"><label>Lời chào lúc chờ</label><input id="cdLoiChao" placeholder="VD: Mua 2 thùng bia tặng 1 lốc nước ngọt"></div>
+  </details>
+  <details class="the nhom" id="tl-mhk"><summary><span>🖥 Màn hình cho khách</span><span class="tomTat" id="tt-mhk"></span></summary>
+  <div id="cdMhk">
+    <p class="mo" style="margin-top:0">Khách nhìn thấy món hàng, tổng tiền, tiền thối và mã QR chuyển khoản. Không hiện giá vốn, tồn kho, hạn dùng.</p>
+    <label style="color:var(--chu)"><b>Bạn muốn cho khách xem bằng gì?</b></label>
+    <div class="chonMhk">
+      <button class="nut" data-loai="khong">🚫<span>Không dùng</span></button>
+      <button class="nut" data-loai="cungMay">🖥<span>Màn hình thứ 2<br><small>cắm vào máy tính này</small></span></button>
+      <button class="nut" data-loai="rieng">📱<span>Máy tính bảng / điện thoại riêng</span></button>
     </div>
-    <div class="hang" style="margin-top:12px"><button class="nut" onclick="luuLoiChao()">💾 Lưu lời chào</button><button class="nut" onclick="batCheDoKhach()">📱 Dùng máy NÀY làm màn hình khách (Cách 2)</button></div>
-    <p class="mo">Cách 2: trên máy thu ngân bật ô "gửi giỏ hàng"; trên máy của khách mở app, kết nối Google Sheet như bình thường, rồi bấm "Dùng máy NÀY…". Hai máy phải cùng số quầy.</p>
+    <div id="mhkCungMay" class="buocMhk" hidden>
+      <ol>
+        <li>Bấm nút <b>Mở màn hình khách</b> bên dưới.</li>
+        <li>Kéo cửa sổ mới sang màn hình thứ 2.</li>
+        <li>Bấm phím <b>F11</b> để hiện toàn màn hình.</li>
+      </ol>
+      <button class="nut chinh" onclick="moCuaSoKhach()">🖥 Mở màn hình khách</button>
+      <p class="mo">Cập nhật ngay lập tức, không cần mạng. Nếu mở app bằng file <b>mo-ban-hang</b> trên máy tính thì màn hình khách tự mở, không cần làm các bước trên.</p>
+    </div>
+    <div id="mhkRieng" class="buocMhk" hidden>
+      <p class="mo" id="mhkDemo" hidden>⚠️ Cách này cần kết nối Google Sheet (không dùng được ở chế độ dùng thử).</p>
+      <p style="margin:4px 0" id="mhkBuoc1"><b>① Trên máy thu ngân (máy này):</b> đã tự bật gửi giỏ hàng <span id="mhkTrangThai"></span></p>
+      <p style="margin:12px 0 4px"><b>② Trên máy của khách</b> (máy tính bảng / điện thoại):</p>
+      <ol>
+        <li>Mở app bằng đúng đường link đang dùng.</li>
+        <li>Kết nối Google Sheet: dán cùng đường link máy chủ và mã PIN như máy này.</li>
+        <li>Vào <b>⚙️ Cài đặt → Màn hình cho khách</b>, chọn <b>📱 Máy tính bảng / điện thoại riêng</b>, rồi bấm nút <b>📱 Biến máy NÀY thành màn hình khách</b> (khung viền xanh bên dưới).</li>
+      </ol>
+      <button class="nut" onclick="batCheDoKhach()" style="width:100%;background:#fff;border:2px solid var(--xanh);flex-direction:column">📱 Biến máy NÀY thành màn hình khách<br><small style="font-weight:400">chỉ bấm trên máy của khách</small></button>
+      <p class="mo">Muốn thoát màn hình khách: chạm 5 lần vào góc trên bên phải, rồi nhập mã PIN. Màn hình cập nhật chậm khoảng 1–3 giây.</p>
+      <details style="margin-top:6px"><summary class="mo">Cửa hàng có nhiều quầy?</summary>
+        <div class="cot" style="margin-top:8px"><label>Số quầy (máy thu ngân và màn hình khách của quầy đó phải cùng số)</label><input id="cdMhkKenh" inputmode="numeric" value="1" style="max-width:120px"></div>
+      </details>
+    </div>
+    <div id="mhkChao" hidden style="margin-top:14px;border-top:1px solid var(--vien);padding-top:12px">
+      <div class="cot"><label>💬 Lời chào hiện trên màn hình khách lúc chờ</label><input id="cdLoiChao" placeholder="VD: Mua 2 thùng bia tặng 1 lốc nước ngọt"></div>
+      <button class="nut" style="margin-top:8px" onclick="luuLoiChao()">💾 Lưu lời chào</button>
+    </div>
   </div>
-  <div class="the">
-    <h2 style="margin-top:0">👤 Người dùng máy này</h2>
+  </details>
+  <details class="the nhom" id="tl-may"><summary><span>👤 Người dùng máy này</span><span class="tomTat" id="tt-may"></span></summary>
     <div class="cot"><label>Tên (ghi vào lịch sử kiểm kho, chốt ca)</label><input id="cdNguoi" placeholder="VD: Chị Hoa"></div>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">⏰ Hạn sử dụng</h2>
+  </details>
+  <details class="the nhom" id="tl-hsd"><summary><span>⏰ Báo hạn sử dụng</span><span class="tomTat" id="tt-hsd"></span></summary>
     <div class="hang"><div class="cot" style="max-width:260px"><label>Báo trước khi hết hạn (ngày)</label><input id="cdNgayHSD" inputmode="numeric"></div><button class="nut chinh" style="align-self:flex-end" onclick="luuNgayHSD()">💾 Lưu</button></div>
     <p class="mo">Hạn sử dụng ghi ở bước 🚚 Nhập hàng. Hàng tồn được tính theo lô nhập gần nhất (bán hàng cũ trước).</p>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">💾 Sao lưu dữ liệu</h2>
+  </details>
+  <details class="the nhom" id="tl-saoluu"><summary><span>💾 Sao lưu dữ liệu</span><span class="tomTat" id="tt-saoluu"></span></summary>
     <p class="mo" style="margin-top:0">Máy tự chép toàn bộ dữ liệu sang <b>file sao lưu</b> trong Google Drive của bạn vào <b>Chủ nhật 22 giờ</b> hằng tuần, giữ <b>8 bản gần nhất</b> (khoảng 2 tháng). Lỡ xóa nhầm hay sửa hỏng thì mở bản sao lưu để lấy lại.</p>
     <div class="hang"><button class="nut" onclick="taiSaoLuu()">🔄 Xem tình trạng</button><button class="nut chinh" onclick="saoLuuNgay()">💾 Sao lưu ngay</button></div>
     <div id="cdSaoLuu" style="margin-top:10px"></div>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">🗄 Lưu trữ dữ liệu năm cũ</h2>
+  </details>
+  <details class="the nhom" id="tl-luutru"><summary><span>🗄 Lưu trữ dữ liệu năm cũ</span><span class="tomTat" id="tt-luutru"></span></summary>
     <p class="mo" style="margin-top:0">Sau 1–2 năm, chuyển hóa đơn, nhập hàng… của năm cũ sang <b>1 file Google Sheet riêng</b> để app luôn nhanh. Sản phẩm, tồn kho, khách nợ giữ nguyên.</p>
     <button class="nut" onclick="taiCacNam()">📅 Xem các năm</button>
     <div id="cdLuuTru" style="margin-top:10px"></div>
-  </div>
-  <div class="the">
-    <h2 style="margin-top:0">🔊 Âm thanh</h2>
-    <label style="display:flex;gap:10px;align-items:center;color:var(--chu)"><input type="checkbox" id="cdBip" style="width:24px;min-height:24px"> Kêu "bíp" khi quét mã</label>
+  </details>
+    <button class="nut" style="width:100%" onclick="dongThietLap()">🔒 Đóng thiết lập</button>
   </div>
 </section>
 </main>
@@ -418,6 +452,17 @@ tr.huy td{color:#aaa;text-decoration:line-through}
 <datalist id="dsNhom"></datalist>
 
 <!-- Hộp mã lạ -->
+<div class="lop" id="lkLop"><div class="hop" style="max-width:480px">
+  <h2>📲 Kết nối máy khác</h2>
+  <ol style="margin:0 0 10px;padding-left:22px;line-height:1.6">
+    <li>Trên máy mới: mở <b>camera điện thoại</b> quét mã dưới đây (hoặc mở link).</li>
+    <li>App mở ra, chỉ cần <b>nhập mã PIN</b> là xong.</li>
+  </ol>
+  <div id="lkQR" style="background:#fff;padding:8px;border-radius:12px;max-width:300px;margin:0 auto"></div>
+  <p class="mo" style="word-break:break-all;font-size:12px" id="lkChu"></p>
+  <p class="mo">💡 Lưu link này vào Zalo / ghi chú / dấu trang. Khi đổi trình duyệt hay lỡ xóa dữ liệu trình duyệt: mở lại link → nhập PIN. Link <b>không chứa mã PIN</b>, nhưng đừng đăng công khai.</p>
+  <div class="hang"><button class="nut chinh" onclick="chepLinkKetNoi()">📋 Chép link</button><button class="nut" onclick="dong('lkLop')">✖ Đóng</button></div>
+</div></div>
 <div class="lop" id="mlLop"><div class="hop">
   <h2>❓ Mã chưa có: <span id="mlMa"></span></h2>
   <div id="mlChon">
@@ -493,7 +538,8 @@ tr.huy td{color:#aaa;text-decoration:line-through}
 <div class="lop" id="camLop"><div class="hop">
   <h2>📷 Đưa mã vạch vào khung</h2>
   <div id="camKhung"></div>
-  <p class="mo" id="camGhiChu">Giữ máy cách mã 10–20 cm, đủ sáng.</p>
+  <div class="hang" style="margin-top:8px;flex-wrap:nowrap"><button class="nut" id="camDen" hidden onclick="camBatDen()">🔦 Đèn</button><button class="nut" id="camZoom" hidden onclick="camDoiZoom()">🔍 Phóng to</button></div>
+  <p class="mo" id="camGhiChu">Giữ máy cách mã 15–25 cm, đủ sáng.</p>
   <div class="soLan" id="soLan"><button class="nut on" data-n="1">×1</button><button class="nut" data-n="2">×2</button><button class="nut" data-n="3">×3</button><button class="nut" data-n="5">×5</button><button class="nut" data-n="10">×10</button></div>
   <p class="mo" id="soLanGhiChu" style="margin:4px 0 8px">Bấm ×N trước khi quét: món tiếp theo được tính N cái.</p>
   <div class="hang" style="flex-wrap:nowrap"><input id="camGo" placeholder="Hoặc gõ số mã vạch" inputmode="numeric"><button class="nut" onclick="camGoTay()">✔ OK</button></div>
@@ -986,6 +1032,7 @@ const tien = n => Math.round(Number(n) || 0).toLocaleString('vi-VN') + 'đ';
 const soTien = s => { const n = parseInt(String(s == null ? '' : s).replace(/[^\d-]/g, ''), 10); return isFinite(n) ? n : 0; };
 const soLuong = s => { const n = parseFloat(String(s == null ? '' : s).replace(',', '.')); return isFinite(n) ? Math.round(n * 1000) / 1000 : 0; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const soSanhTen = new Intl.Collator('vi').compare; // tạo 1 lần: localeCompare(…, 'vi') tạo mới mỗi lần so sánh nên chậm
 const boDau = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 const laMa = s => /^[0-9A-Za-z._-]{4,}$/.test(String(s).trim()) && /\d/.test(s); // giống mã vạch
 const bayGio = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
@@ -1095,21 +1142,34 @@ async function goi(hanhDong, d, choMs) {
   return j.kq;
 }
 function datTrangThai(t) { $('trangThai').textContent = t; }
+let pinSai = false, pinBaoLuc = 0;
+function baoLoiPin(e, chuDong) {
+  pinSai = !e.khoa;
+  datTrangThai(e.khoa ? '🔒 Tạm khóa PIN' : '🔴 Sai mã PIN');
+  if (!chuDong && Date.now() - pinBaoLuc < 600000) return;
+  pinBaoLuc = Date.now();
+  bao(e.khoa ? '🔒 Máy chủ tạm khóa 15 phút vì có máy nhập sai PIN nhiều lần. Kiểm tra các máy khác (điện thoại, màn hình khách) đang dùng PIN cũ.' : '🔴 Sai mã PIN. Vào ⚙️ Cài đặt để nhập lại.', 'loi', 9000);
+}
+let dlV = LS.get('th_dlv', ''), dlLuc = LS.get('th_dlluc', 0); // phiên bản dữ liệu đã có + lúc tải đủ lần cuối (nhớ qua lần mở app: mở lại nhanh)
+function quenPhienBan() { dlV = ''; dlLuc = 0; LS.set('th_dlv', ''); LS.set('th_dlluc', 0); }
 async function taiLai(imLang) {
   try {
-    datTrangThai('⏳ Đang tải…');
-    const kq = await goi('taiDuLieu', {});
+    if (!imLang) datTrangThai('⏳ Đang tải…');
+    const hoiNhe = imLang && dlV && Date.now() - dlLuc < 600000; // tự làm mới: chỉ hỏi "có gì mới không"; 10 phút tải đủ 1 lần (phòng khi sửa tay trong Sheet)
+    const kq = await goi('taiDuLieu', hoiNhe ? { v: dlV } : {});
+    if (kq.giuNguyen) { pinSai = false; datTrangThai((cfg.cheDo === 'demo' ? '🧪 Dùng thử' : '🟢 Đã kết nối') + ' ' + kq.luc.slice(11)); return; }
+    dlV = kq.v || ''; dlLuc = Date.now(); LS.set('th_dlv', dlV); LS.set('th_dlluc', dlLuc);
     SP = kq.sanPham; KH = kq.khachHang; MV = kq.maVach || []; LS.set('th_sp', SP); LS.set('th_kh', KH); LS.set('th_mv', MV);
     if (kq.nganHang) { NH = kq.nganHang; LS.set('th_nh', NH); }
     if (kq.hsd) { HSD = kq.hsd; NGAY_HSD = kq.ngayHSD || 30; LS.set('th_hsd', HSD); LS.set('th_ngayhsd', NGAY_HSD); }
     if (kq.loiChao != null) { LOI_CHAO = kq.loiChao; LS.set('th_loichao', LOI_CHAO); }
     $('tenCH').textContent = kq.tenCuaHang; document.title = kq.tenCuaHang; LS.set('th_ten', kq.tenCuaHang);
-    datTrangThai((cfg.cheDo === 'demo' ? '🧪 Dùng thử' : '🟢 Đã kết nối') + ' ' + kq.luc.slice(11));
+    pinSai = false; datTrangThai((cfg.cheDo === 'demo' ? '🧪 Dùng thử' : '🟢 Đã kết nối') + ' ' + kq.luc.slice(11));
     veLai();
     if (!imLang) bao('Đã tải dữ liệu mới', 'tot', 1200);
   } catch (e) {
     datTrangThai('🔴 Mất kết nối');
-    if (e.saiPin) { bao(e.message + (e.khoa ? '' : '. Hãy nhập lại trong Cài đặt'), 'loi', 7000); chuyenMan('cd'); }
+    if (e.saiPin) baoLoiPin(e, !imLang); // không tự nhảy sang Cài đặt
     else if (!imLang) bao(e.message, 'loi');
   }
 }
@@ -1119,7 +1179,7 @@ async function guiCho() { // gửi lại các hóa đơn bán lúc mất mạng
   dangGuiCho = true; let conLoi = false;
   for (const hd of cho.slice()) {
     try { const kq = await goi('banHang', hd); gopSp(kq.sanPham); gopKh(kq.khach); if (kq.hoaDon && kq.hoaDon.soDon) bao('Đơn lúc ' + hd.ngay.slice(11) + ' đã gửi lên: số ' + kq.hoaDon.soDon, 'tot', 4000); }
-    catch (e) { if (e.mang) { conLoi = true; break; } bao('Hóa đơn lúc ' + hd.ngay + ' không lưu được: ' + e.message, 'loi', 8000); }
+    catch (e) { if (e.mang || e.saiPin) { conLoi = true; if (e.saiPin) baoLoiPin(e); break; } bao('Hóa đơn lúc ' + hd.ngay + ' không lưu được: ' + e.message, 'loi', 8000); }
     cho = cho.filter(x => x.id !== hd.id); LS.set('th_cho', cho); // chỉ bỏ đúng hóa đơn đã xử lý
   }
   dangGuiCho = false; capNhatCho();
@@ -1131,6 +1191,7 @@ function gopKh(k) { if (!k) return; const i = KH.findIndex(x => x.ma === k.ma); 
 
 // ---------- Chuyển màn ----------
 function chuyenMan(m) {
+  if (m !== manHienTai && manHienTai === 'cd' && tlMo) dongThietLap();
   manHienTai = m;
   document.querySelectorAll('.man').forEach(s => s.classList.toggle('on', s.id === 'm-' + m));
   document.querySelectorAll('#menu button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
@@ -1139,10 +1200,11 @@ function chuyenMan(m) {
   if (m === 'nhap') setTimeout(() => $('oNhap').focus(), 50);
   if (m === 'bc') { taiBaoCao(); if (!$('ngayChot').value) $('ngayChot').value = homNay(); taiChot(); }
   if (m === 'cd') veCaiDat();
-  veLai();
+  veMan(m);
 }
 document.querySelectorAll('#menu button').forEach(b => b.onclick = () => chuyenMan(b.dataset.m));
-function veLai() { veGio(); veSp(); veNhap(); veKh(); veNhanh(); }
+function veLai() { veGio(); veNhanh(); veNhom(); veMan(manHienTai); } // chỉ vẽ màn đang xem: chuyển màn mới vẽ màn đó
+function veMan(m) { if (m === 'ban') { veGio(); veNhanh(); } else if (m === 'sp') veSp(); else if (m === 'nhap') veNhap(); else if (m === 'no') veKh(); }
 let zTren = 50;
 function mo(id) { $(id).style.zIndex = ++zTren; $(id).classList.add('on'); } // hộp mở sau luôn nằm trên
 function dong(id) { $(id).classList.remove('on'); if (id === 'ttLop') capNhatManHinh(); if (id !== 'camLop' && manHienTai === 'ban' && !document.querySelector('.lop.on')) $('oQuet').focus(); }
@@ -1158,14 +1220,23 @@ document.addEventListener('input', e => {
 const dbMay = { rows: b => b === 'SanPham' ? SP : b === 'MaVach' ? MV : [] };
 function timMa(ma) { return _timMa(dbMay, ma); } // {sp, heSo, tenDV, giaBan, maVach} hoặc null
 function timTheoMa(ma) { const t = timMa(ma); return t ? t.sp : null; }
+// Tăng tốc tìm: nhớ chuỗi không dấu của từng món (món bị thay thì tự tính lại) và nhóm mã khác theo món
+const khoaTim = new WeakMap();
+function khoaSp(p) { let k = khoaTim.get(p); if (k === undefined) { k = boDau(p.ten + ' ' + p.ma + ' ' + p.nhom); khoaTim.set(p, k); } return k; }
+let mvNhom = { mv: null, n: -1, m: null };
+function mvCuaSp(ma) {
+  if (mvNhom.mv !== MV || mvNhom.n !== MV.length) { const m = new Map(); MV.forEach(x => { if (!m.has(x.maSP)) m.set(x.maSP, []); m.get(x.maSP).push(x); }); mvNhom = { mv: MV, n: MV.length, m }; }
+  return mvNhom.m.get(ma) || [];
+}
 function timTheoTen(q, chiHangLe) {
   const t = boDau(q).trim(); if (!t) return [];
   const tu = t.split(/\s+/), kq = [];
-  SP.forEach(p => {
-    const s = boDau(p.ten + ' ' + p.ma + ' ' + p.nhom); if (!tu.every(w => s.includes(w))) return;
+  for (const p of SP) {
+    if (kq.length >= 15) break; // chỉ cần 15 gợi ý đầu: dừng sớm
+    const s = khoaSp(p); if (!tu.every(w => s.includes(w))) continue;
     kq.push({ ma: p.ma, ten: p.ten, dv: p.donVi, gia: p.giaBan });
-    if (!chiHangLe) MV.filter(m => m.maSP === p.ma && m.heSo > 1).forEach(m => { const x = timMa(m.ma); if (x) kq.push({ ma: m.ma, ten: p.ten, dv: x.tenDV + ' (' + x.heSo + ')', gia: x.giaBan }); });
-  });
+    if (!chiHangLe) mvCuaSp(p.ma).filter(m => m.heSo > 1).forEach(m => { const x = timMa(m.ma); if (x) kq.push({ ma: m.ma, ten: p.ten, dv: x.tenDV + ' (' + x.heSo + ')', gia: x.giaBan }); });
+  }
   return kq.slice(0, 15);
 }
 function ganGoiY(oId, dsId, chon, chiHangLe) {
@@ -1246,7 +1317,7 @@ async function mlLuu() {
 const khongTon = p => p.khongTon === '1' || p.banNhanh === '1'; // món bán nhanh: không quản lý tồn kho
 const ICONS = ['', '🥚', '🥤', '🧊', '☕', '🍵', '🧃', '🍞', '🥖', '🍌', '🍊', '🥬', '🌶️', '🧄', '🍚', '🍜', '🍬', '🍭', '🍦', '🧂', '🫙', '🍺', '🚬', '🔥', '🧻', '🛍️', '⛽', '📦'];
 function veNhanh() {
-  const ds = SP.filter(p => p.banNhanh === '1').sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+  const ds = SP.filter(p => p.banNhanh === '1').sort((a, b) => soSanhTen(a.ten, b.ten));
   $('luoiNhanh').innerHTML = ds.map(p => `<button class="nutNhanh" onclick="themVaoGio('${esc(p.ma)}')"><span class="ic">${esc(p.icon || '🏷')}</span>${esc(p.ten)}<span class="gia">${tien(p.giaBan)}</span></button>`).join('')
     + `<button class="nutNhanh khac" onclick="moHangKhac()"><span class="ic">➕</span>Hàng khác<span class="mo" style="font-size:14px">tự nhập giá</span></button>`;
 }
@@ -1368,13 +1439,13 @@ async function xacNhanBan() {
     bao('✅ Đơn ' + (kq.hoaDon.soDon || '') + ' · ' + tien(kq.hoaDon.tongTien) + (ttHT === 'CK' ? ' · Chuyển khoản' : '') + (thoi > 0 && ttHT === 'TM' ? ' · Thối ' + tien(thoi) : '') + (kq.hoaDon.ghiNo ? ' · Ghi nợ ' + tien(kq.hoaDon.ghiNo) : ''), 'tot', 4000);
     if (kq.sapHet && kq.sapHet.length) bao('⚠️ Sắp hết: ' + kq.sapHet.join(', '), '', 6000);
   } catch (e) {
-    if (!e.mang) { bao(e.message, 'loi'); $('nutXacNhan').disabled = false; dangBan = false; return; }
+    if (!e.mang && !e.saiPin) { bao(e.message, 'loi'); $('nutXacNhan').disabled = false; dangBan = false; return; }
     mhXong = { loai: 'xong', tong: phai, thoi: ttHT === 'TM' ? thoi : 0, ht: ttHT }; xongDen = Date.now() + 7000; setTimeout(capNhatManHinh, 7100);
     hd.ngay = bayGio(); cho.push(hd); // bán lúc mất mạng: giữ giờ bán thật
     LS.set('th_cho', cho); capNhatCho();
     gio.forEach(g => { const p = SP.find(x => x.ma === g.ma); if (p) p.ton = soLuong(p.ton - g.sl * (g.heSo || 1)); }); LS.set('th_sp', SP);
     $('donVua').innerHTML = 'Đơn vừa bán: <b>chờ số</b> (mất mạng) · ' + tien(phai);
-    bao('📴 Mất mạng: đã lưu tạm trên máy, sẽ tự gửi lại và nhận số đơn khi có mạng', '', 5000);
+    if (e.saiPin) baoLoiPin(e, true); else bao('📴 Mất mạng: đã lưu tạm trên máy, sẽ tự gửi lại và nhận số đơn khi có mạng', '', 5000);
   }
   $('nutXacNhan').disabled = false; dangBan = false;
   ttId = ''; gio = []; luuGio(); veGio(); dong('ttLop');
@@ -1429,7 +1500,8 @@ async function guiManHinh() {
 // ---------- MÀN HÌNH KHÁCH: phía máy khách ----------
 let mhkV = '', mhkHen = null, mhkLanDoi = 0, mhkXongHen = null, mhkCham = [], mhkKhoa = null;
 async function batCheDoKhach() {
-  if (!await hoi('Chuyển máy NÀY thành MÀN HÌNH KHÁCH (quầy ' + ($('cdMhkKenh').value.trim() || '1') + ')?\n\nMuốn thoát: chạm 5 lần liên tiếp vào góc trên bên phải rồi nhập mã PIN.', { icon: '🖥', co: '✅ Chuyển', khong: '✖ Không' })) return;
+  if (!cfg || cfg.cheDo !== 'sheet') return baoLon('Máy này chưa kết nối Google Sheet.\nHãy kết nối (cùng đường link và mã PIN với máy thu ngân) rồi bấm lại.', { icon: '🔗' });
+  if (!await hoi('Biến máy NÀY thành MÀN HÌNH KHÁCH (quầy ' + ($('cdMhkKenh').value.trim() || '1') + ')?\n\nChỉ làm trên máy đặt cho khách xem, KHÔNG làm trên máy thu ngân.\nMuốn thoát: chạm 5 lần vào góc trên bên phải rồi nhập mã PIN.', { icon: '🖥', co: '✅ Chuyển', khong: '✖ Không' })) return;
   LS.set('th_mhk_kenh', $('cdMhkKenh').value.trim() || '1'); LS.set('th_mhk_khach', true); vaoCheDoKhach();
 }
 function vaoCheDoKhach() {
@@ -1446,7 +1518,11 @@ async function hoiManHinh() {
     const kq = await goi('xemManHinh', { kenh: mhKenh(), v: mhkV }); $('mhkDen').style.background = '#4ade80';
     if (kq.v && !kq.giuNguyen && kq.tt) { mhkV = kq.v; mhkLanDoi = Date.now(); veKhach(kq.tt); }
     tre = Date.now() - mhkLanDoi < 120000 ? 1200 : 4000; // đang có khách: hỏi nhanh; rảnh: hỏi chậm
-  } catch (e) { $('mhkDen').style.background = '#f87171'; tre = 5000; }
+  } catch (e) {
+    $('mhkDen').style.background = '#f87171'; tre = 5000;
+    if (e.saiPin && !e.khoa) { $('mhkLoi').textContent = '⚠️ Sai mã PIN: chạm 5 lần để thoát rồi nhập lại PIN'; return; } // dừng hỏi: tránh làm khóa PIN cả cửa hàng
+    if (e.khoa) tre = 300000;
+  }
   mhkHen = setTimeout(hoiManHinh, document.hidden ? 15000 : tre);
 }
 function veKhach(st) {
@@ -1486,52 +1562,90 @@ $('mhkGoc').addEventListener('click', async e => { // chạm 5 lần để thoá
 });
 
 // ---------- CAMERA ----------
-let cam = null, camGoi = null, camLienTuc = false, camLanCuoi = { ma: '', luc: 0 };
+let cam = null, camGoi = null, camLienTuc = false, camLanCuoi = { ma: '', luc: 0 }, camThuVien = null, camDenBat = false, camCap = {};
+const CAM_THU_VIEN = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
 function napThuVien(src) { return new Promise((ok, loi) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => loi(new Error('Không tải được thư viện (cần mạng lần đầu)')); document.head.appendChild(s); }); }
+function napCamera() { if (window.Html5Qrcode) return Promise.resolve(); return camThuVien = camThuVien || napThuVien(CAM_THU_VIEN).catch(e => { camThuVien = null; throw e; }); }
+setTimeout(() => { if (!KHACH_URL) napCamera().catch(() => {}); }, 2500); // tải sẵn thư viện để lần bấm 📷 đầu mở nhanh
+function camDaQuet(ma) {
+  const luc = Date.now();
+  if (ma === camLanCuoi.ma && luc - camLanCuoi.luc < 1500) return; // chống quét trùng
+  camLanCuoi = { ma, luc };
+  try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  const n = camSoLan; datSoLan(1);
+  if (camGoi) camGoi(ma, n);
+  if (!camLienTuc) tatCamera(); else $('camGhiChu').textContent = '✅ Đã quét: ' + ma + ' — tiếp tục quét món khác';
+}
 async function quetCamera(xuLyMa, lienTuc) {
   camGoi = xuLyMa; camLienTuc = !!lienTuc; datSoLan(1); $('soLan').hidden = $('soLanGhiChu').hidden = !lienTuc; $('camGo').value = ''; mo('camLop');
+  $('camDen').hidden = $('camZoom').hidden = true; camDenBat = false; $('camDen').classList.remove('on');
   $('camGhiChu').textContent = 'Đang mở camera…';
   try {
-    if (!window.Html5Qrcode) await napThuVien('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+    await napCamera();
+    if (!$('camLop').classList.contains('on')) return;
     const F = Html5QrcodeSupportedFormats;
-    cam = new Html5Qrcode('camKhung', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
-    await cam.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.min(w * 0.9, 340), height: Math.min(h * 0.5, 160) }) }, ma => {
-      const luc = Date.now();
-      if (ma === camLanCuoi.ma && luc - camLanCuoi.luc < 2000) return; // chống quét trùng
-      camLanCuoi = { ma, luc };
-      const n = camSoLan; datSoLan(1);
-      if (camGoi) camGoi(ma, n);
-      if (!camLienTuc) tatCamera(); else $('camGhiChu').textContent = '✅ Đã quét: ' + ma + ' — tiếp tục quét món khác';
-    });
-    $('camGhiChu').textContent = 'Giữ máy cách mã 10–20 cm, đủ sáng.';
+    // chỉ các loại mã hàng hóa: càng ít loại càng đọc nhanh
+    cam = new Html5Qrcode('camKhung', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+    const cauHinh = { fps: 15, disableFlip: true, qrbox: (w, h) => ({ width: Math.floor(Math.min(w * 0.92, 420)), height: Math.floor(Math.min(h * 0.55, 200)) }) };
+    try {
+      // camera sau, độ phân giải HD: vạch mảnh rõ hơn
+      await cam.start({ facingMode: 'environment' }, Object.assign({ videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }, cauHinh), camDaQuet);
+    } catch (e1) {
+      try { cam.clear(); } catch (e) {}
+      cam = new Html5Qrcode('camKhung', { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+      await cam.start({ facingMode: 'environment' }, cauHinh, camDaQuet);
+    }
+    if (!$('camLop').classList.contains('on')) return tatCamera();
+    $('camGhiChu').textContent = 'Giữ máy cách mã 15–25 cm, đủ sáng.';
+    await camTangCuong();
   } catch (e) {
     $('camGhiChu').textContent = '⚠️ Không mở được camera: ' + (e.message || e) + '. Hãy cho phép quyền camera, hoặc gõ mã bên dưới.';
   }
 }
+async function camTangCuong() {
+  const c = cam; if (!c) return;
+  try { camCap = c.getRunningTrackCapabilities() || {}; } catch (e) { camCap = {}; }
+  if ((camCap.focusMode || []).includes('continuous')) { try { await c.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {} }
+  if (cam !== c) return;
+  $('camDen').hidden = !camCap.torch;
+  const z = camCap.zoom; $('camZoom').hidden = !(z && z.max >= 1.5);
+  if (!$('camZoom').hidden && LS.get('th_cam_zoom', false)) await camDatZoom(true);
+}
+async function camBatDen() {
+  if (!cam) return; const bat = !camDenBat;
+  try { await cam.applyVideoConstraints({ advanced: [{ torch: bat }] }); camDenBat = bat; $('camDen').classList.toggle('on', bat); } catch (e) { bao('Máy này không bật được đèn', 'loi'); }
+}
+async function camDatZoom(bat) {
+  const z = camCap.zoom; if (!cam || !z) return;
+  const muc = bat ? Math.min(2, z.max) : Math.max(1, z.min || 1);
+  try { await cam.applyVideoConstraints({ advanced: [{ zoom: muc }] }); $('camZoom').classList.toggle('on', bat); LS.set('th_cam_zoom', bat); } catch (e) {}
+}
+function camDoiZoom() { camDatZoom(!$('camZoom').classList.contains('on')); }
 function datSoLan(n) { camSoLan = n; document.querySelectorAll('#soLan .nut').forEach(b => b.classList.toggle('on', +b.dataset.n === n)); }
 document.querySelectorAll('#soLan .nut').forEach(b => b.onclick = () => datSoLan(+b.dataset.n));
 function camGoTay() { const v = $('camGo').value.trim(); if (!v) return; $('camGo').value = ''; const n = camSoLan; datSoLan(1); if (camGoi) camGoi(v, n); if (!camLienTuc) tatCamera(); }
 $('camGo').addEventListener('keydown', e => { if (e.key === 'Enter') camGoTay(); });
 async function tatCamera() {
-  const c = cam; cam = null;
+  const c = cam; cam = null; camDenBat = false;
   if (c) { try { await c.stop(); } catch (e) {} try { c.clear(); } catch (e) {} }
   dong('camLop');
 }
 
 // ---------- SẢN PHẨM ----------
 $('timSp').addEventListener('input', veSp); $('locSp').addEventListener('change', veSp);
+function veNhom() { $('dsNhom').innerHTML = [...new Set(SP.map(p => p.nhom).filter(Boolean))].map(n => `<option>${esc(n)}</option>`).join(''); }
 function veSp() {
   const q = $('timSp').value.trim(), het = $('locSp').value === 'het';
-  let ds = q ? (timTheoMa(q) ? [timTheoMa(q)] : SP.filter(p => boDau(p.ten + ' ' + p.ma + ' ' + p.nhom).includes(boDau(q)))) : SP.slice();
+  let ds = q ? (timTheoMa(q) ? [timTheoMa(q)] : SP.filter(p => khoaSp(p).includes(boDau(q)))) : SP.slice();
   if (het) ds = ds.filter(p => !khongTon(p) && p.ton <= p.tonMin);
   if ($('locSp').value === 'nhanh') ds = ds.filter(p => p.banNhanh === '1');
   if ($('locSp').value === 'hsd') ds = ds.filter(p => HSD[p.ma] && soNgayCon(HSD[p.ma].hsd) <= NGAY_HSD).sort((a, b) => HSD[a.ma].hsd < HSD[b.ma].hsd ? -1 : 1);
   const het1 = p => !khongTon(p) && p.ton <= p.tonMin ? 0 : 1;
-  if ($('locSp').value !== 'hsd') ds.sort((a, b) => het1(a) - het1(b) || a.ten.localeCompare(b.ten, 'vi'));
+  if ($('locSp').value !== 'hsd') ds.sort((a, b) => het1(a) - het1(b) || soSanhTen(a.ten, b.ten));
   $('dsSp').innerHTML = ds.slice(0, 300).map(p => {
     const lai = p.giaBan - p.giaVon, pt = p.giaBan ? Math.round(lai / p.giaBan * 100) : 0;
     return `<tr onclick="moSp('${esc(p.ma).replace(/'/g, "\\'")}')" style="cursor:pointer">
-    <td><b>${p.banNhanh === '1' ? '⚡' + esc(p.icon || '') + ' ' : ''}${esc(p.ten)}</b><br><small class="mo">${esc(p.ma)}${p.nhom ? ' · ' + esc(p.nhom) : ''}</small>${(() => { const n = MV.filter(m => m.maSP === p.ma).length; return n ? ' <span class="nhan xam">+' + n + ' mã</span>' : ''; })()}${nhanHSD(p.ma)}</td>
+    <td><b>${p.banNhanh === '1' ? '⚡' + esc(p.icon || '') + ' ' : ''}${esc(p.ten)}</b><br><small class="mo">${esc(p.ma)}${p.nhom ? ' · ' + esc(p.nhom) : ''}</small>${(() => { const n = mvCuaSp(p.ma).length; return n ? ' <span class="nhan xam">+' + n + ' mã</span>' : ''; })()}${nhanHSD(p.ma)}</td>
     <td class="so">${tien(p.giaBan)}</td><td class="so anMobile">${tien(p.giaVon)}</td>
     <td class="so anMobile" style="color:${lai < 0 ? 'var(--do)' : 'inherit'}">${tien(lai)} <small class="mo">${pt}%</small></td>
     <td class="so">${khongTon(p) ? '<span class="mo">không theo dõi</span>' : p.ton <= p.tonMin ? '<span class="nhan do">' + p.ton + ' ' + esc(p.donVi) + '</span>' : p.ton + ' <small class="mo">' + esc(p.donVi) + '</small>'}</td></tr>`;
@@ -1540,7 +1654,7 @@ function veSp() {
   const het2 = SP.filter(p => !khongTon(p) && p.ton <= p.tonMin).length;
   $('locSp').options[1].textContent = '⚠️ Sắp hết (' + het2 + ')';
   $('locSp').options[2].textContent = '⏰ Sắp hết hạn (' + SP.filter(p => HSD[p.ma] && soNgayCon(HSD[p.ma].hsd) <= NGAY_HSD).length + ')';
-  $('dsNhom').innerHTML = [...new Set(SP.map(p => p.nhom).filter(Boolean))].map(n => `<option>${esc(n)}</option>`).join('');
+  veNhom();
 }
 let spDangSua = null, maPhu = [];
 function veMaPhu() {
@@ -1715,7 +1829,7 @@ async function luuNhap() {
 $('timKh').addEventListener('input', veKh);
 function veKh() {
   const q = boDau($('timKh').value);
-  const ds = KH.filter(k => !q || boDau(k.ten + ' ' + k.sdt).includes(q)).sort((a, b) => b.no - a.no || a.ten.localeCompare(b.ten, 'vi'));
+  const ds = KH.filter(k => !q || boDau(k.ten + ' ' + k.sdt).includes(q)).sort((a, b) => b.no - a.no || soSanhTen(a.ten, b.ten));
   $('dsKh').innerHTML = ds.map(k => `<tr onclick="moKhach('${esc(k.ma)}')" style="cursor:pointer"><td><b>${esc(k.ten)}</b><br><small class="mo">${esc(k.sdt || '')}</small></td><td class="so" style="color:${k.no > 0 ? 'var(--do)' : 'inherit'};font-weight:600">${tien(k.no)}</td><td class="so"><span class="nut nho">📂 Xem</span></td></tr>`).join('');
   $('khRong').hidden = ds.length > 0;
   $('tongNo').textContent = tien(KH.reduce((a, k) => a + Math.max(0, k.no), 0));
@@ -1920,19 +2034,61 @@ async function xuatExcel() {
 }
 
 // ---------- CÀI ĐẶT ----------
+function veTomTat() {
+  const sheet = cfg && cfg.cheDo === 'sheet', l = loaiMhk(), nh = NH.soTK ? ((NGAN_HANG.find(n => n[0] === NH.bin) || ['', ''])[1] + ' · ' + NH.soTK) : '';
+  const kn = !cfg ? '⚪ Chưa kết nối' : !sheet ? '🧪 Dùng thử (chỉ máy này)' : pinSai ? '🔴 Sai mã PIN' : '🟢 Google Sheet';
+  const mh = l === 'khong' ? 'Không dùng' : l === 'cungMay' ? 'Màn hình thứ 2' : 'Máy riêng · quầy ' + mhKenh();
+  const tt = { ketnoi: kn, cuahang: (sheet && cfg.pin === '1234' ? '⚠️ PIN mặc định · ' : '') + $('tenCH').textContent, nganhang: nh || 'Chưa có', mhk: mh, may: nguoiDung() || 'Chưa đặt tên', hsd: 'Báo trước ' + NGAY_HSD + ' ngày', saoluu: sheet ? 'Tự động Chủ nhật 22h' : 'Chỉ có khi dùng Google Sheet', luutru: '' };
+  Object.keys(tt).forEach(k => { const e = $('tt-' + k); if (e) e.textContent = tt[k]; });
+  const canh = [];
+  if (!cfg) canh.push('⚠️ Chưa kết nối dữ liệu: bấm Thiết lập → Kết nối');
+  if (sheet && pinSai) canh.push('🔴 Sai mã PIN: bấm Thiết lập → Kết nối để nhập lại');
+  if (sheet && cfg.pin === '1234') canh.push('⚠️ Đang dùng PIN mặc định 1234: nên đổi');
+  $('cdTomTat').innerHTML = canh.map(c => '<div class="canh">' + esc(c) + '</div>').join('') +
+    [['🔗', kn], ['🏦', 'Tài khoản QR: ' + (nh || 'chưa có')], ['🖥', 'Màn hình khách: ' + mh], ['👤', 'Máy này: ' + (nguoiDung() || 'chưa đặt tên')]].map(x => '<div>' + x[0] + ' ' + esc(x[1]) + '</div>').join('');
+}
+let tlMo = false;
+async function moThietLap(muc) {
+  const canPin = cfg && cfg.cheDo === 'sheet' && cfg.pin && !pinSai;
+  if (!tlMo && canPin) {
+    const p = await hoiNhap('🔑 Nhập mã PIN để mở phần thiết lập', '', { kieuSo: true, matKhau: true, co: '🔓 Mở' });
+    if (p === null) return; if (p !== cfg.pin) return baoLon('Sai mã PIN', { icon: '⛔' });
+  }
+  tlMo = true; $('cdThietLap').hidden = false; $('cdTinhTrang').hidden = true;
+  if (muc) { const d = $('tl-' + muc); d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50); }
+  else window.scrollTo({ top: 0 });
+}
+function dongThietLap() {
+  tlMo = false; $('cdThietLap').hidden = true; $('cdTinhTrang').hidden = false;
+  document.querySelectorAll('#cdThietLap details.nhom').forEach(d => d.open = false); veTomTat(); window.scrollTo({ top: 0 });
+}
 function veCaiDat() {
-  $('cdUrl').value = cfg && cfg.url || ''; $('cdPin').value = cfg && cfg.pin || '';
+  $('cdUrl').value = cfg && cfg.url || mayChuSan || ''; $('nutLinkKN').hidden = !(cfg && cfg.cheDo === 'sheet'); $('cdPin').value = cfg && cfg.pin || '';
   $('cdNH').innerHTML = '<option value="">— Chọn ngân hàng —</option>' + NGAN_HANG.map(n => `<option value="${n[0]}">${esc(n[1])}</option>`).join('');
   apCoChu(); $('cdNgayHSD').value = NGAY_HSD;
-  $('cdMhkGui').checked = !!LS.get('th_mhk_gui', false); $('cdMhkKenh').value = mhKenh(); $('cdLoiChao').value = LOI_CHAO;
+  veMhk(); $('cdMhkKenh').value = mhKenh(); $('cdLoiChao').value = LOI_CHAO;
   $('cdNH').value = NH.bin || ''; $('cdSoTK').value = NH.soTK || ''; $('cdTenTK').value = NH.tenTK || ''; $('cdNguoi').value = nguoiDung();
   $('cdTen').value = $('tenCH').textContent; $('cdPinMoi').value = ''; $('cdBip').checked = LS.get('th_bip', true);
+  veTomTat();
   $('cdCheDo').textContent = (cfg && cfg.cheDo === 'sheet' && cfg.pin === '1234' ? '⚠️ Đang dùng PIN mặc định 1234: nên đổi ở mục "Cửa hàng" bên dưới. ' : '') + (!cfg ? '' : cfg.cheDo === 'demo' ? '🧪 Đang ở chế độ DÙNG THỬ: dữ liệu chỉ lưu trên máy này.' : '🟢 Đang dùng Google Sheet (nhiều máy dùng chung).');
 }
 $('cdBip').addEventListener('change', e => LS.set('th_bip', e.target.checked));
-$('cdNguoi').addEventListener('change', e => { LS.set('th_nguoi', e.target.value.trim()); bao('Đã lưu tên người dùng', 'tot'); });
-$('cdMhkGui').addEventListener('change', e => { LS.set('th_mhk_gui', e.target.checked); bao(e.target.checked ? 'Đã bật gửi lên màn hình khách (quầy ' + mhKenh() + ')' : 'Đã tắt màn hình khách', 'tot'); capNhatManHinh(); });
-$('cdMhkKenh').addEventListener('change', e => { LS.set('th_mhk_kenh', e.target.value.trim() || '1'); capNhatManHinh(); });
+$('cdNguoi').addEventListener('change', e => { LS.set('th_nguoi', e.target.value.trim()); bao('Đã lưu tên người dùng', 'tot'); veTomTat(); });
+function loaiMhk() { return LS.get('th_mhk_loai', LS.get('th_mhk_gui', false) ? 'rieng' : 'khong'); }
+function veMhk() {
+  const l = loaiMhk();
+  document.querySelectorAll('.chonMhk .nut').forEach(b => b.classList.toggle('on', b.dataset.loai === l));
+  $('mhkCungMay').hidden = l !== 'cungMay'; $('mhkRieng').hidden = l !== 'rieng'; $('mhkChao').hidden = l === 'khong';
+  const sheet = cfg && cfg.cheDo === 'sheet';
+  $('mhkDemo').hidden = sheet; $('mhkBuoc1').hidden = !sheet;
+  $('mhkTrangThai').textContent = sheet ? '✅ (quầy ' + mhKenh() + ')' : '';
+  veTomTat();
+}
+document.querySelectorAll('.chonMhk .nut').forEach(b => b.onclick = () => {
+  const l = b.dataset.loai; LS.set('th_mhk_loai', l); LS.set('th_mhk_gui', l === 'rieng'); veMhk(); capNhatManHinh();
+  bao(l === 'khong' ? 'Đã tắt màn hình khách' : l === 'cungMay' ? 'Đã chọn màn hình thứ 2: bấm "Mở màn hình khách"' : 'Đã bật gửi giỏ hàng lên màn hình khách (quầy ' + mhKenh() + ')', 'tot');
+});
+$('cdMhkKenh').addEventListener('change', e => { LS.set('th_mhk_kenh', e.target.value.trim() || '1'); veMhk(); capNhatManHinh(); bao('Đã lưu số quầy ' + mhKenh(), 'tot'); });
 function apCoChu() {
   const c = LS.get('th_co', 'vua'), t = LS.get('th_tp', false);
   document.documentElement.className = (c !== 'vua' ? 'co-' + c : '') + (t ? ' tuongPhan' : '');
@@ -1942,7 +2098,7 @@ function datCoChu(c) { LS.set('th_co', c); apCoChu(); bao('Đã đổi cỡ ch�
 $('cdTP').addEventListener('change', e => { LS.set('th_tp', e.target.checked); apCoChu(); });
 async function luuNgayHSD() {
   const n = Math.max(1, Math.min(365, parseInt($('cdNgayHSD').value, 10) || 30));
-  try { await goi('doiCaiDat', { ngayHSD: n }); NGAY_HSD = n; LS.set('th_ngayhsd', n); veSp(); bao('Đã lưu: báo trước ' + n + ' ngày', 'tot'); } catch (e) { bao(e.message, 'loi'); }
+  try { await goi('doiCaiDat', { ngayHSD: n }); NGAY_HSD = n; LS.set('th_ngayhsd', n); veSp(); veTomTat(); bao('Đã lưu: báo trước ' + n + ' ngày', 'tot'); } catch (e) { bao(e.message, 'loi'); }
 }
 async function taiSaoLuu() {
   $('cdSaoLuu').innerHTML = '<div class="mo">⏳</div>';
@@ -1980,21 +2136,54 @@ async function luuLoiChao() {
 }
 async function luuNganHang() {
   const nh = { bin: $('cdNH').value, soTK: $('cdSoTK').value.replace(/\s/g, ''), tenTK: boDau($('cdTenTK').value).toUpperCase() };
-  try { await goi('doiCaiDat', { nganHang: nh }); NH = nh; LS.set('th_nh', NH); $('cdTenTK').value = nh.tenTK; bao('Đã lưu tài khoản ngân hàng', 'tot'); }
+  try { await goi('doiCaiDat', { nganHang: nh }); NH = nh; LS.set('th_nh', NH); $('cdTenTK').value = nh.tenTK; bao('Đã lưu tài khoản ngân hàng', 'tot'); veTomTat(); }
   catch (e) { bao(e.message, 'loi'); }
 }
-function moManCaiDat() { cfg = cfg || null; chuyenMan('cd'); $('menu').style.display = ''; $('cdUrl').focus(); }
+// ---------- Link kết nối nhanh: #maychu=<link Apps Script> (không chứa PIN; phần sau # không gửi lên mạng) ----------
+const laLinkMayChu = u => /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u || '');
+let mayChuSan = (() => {
+  const m = location.hash.match(/maychu=([^&]+)/), ms = location.hash.match(/[#&]ms=([\w-]{20,})/); let u = '';
+  try { u = m ? decodeURIComponent(m[1]) : ms ? 'https://script.google.com/macros/s/' + ms[1] + '/exec' : ''; } catch (e) {}
+  if (m || ms) history.replaceState(null, '', location.pathname + location.search);
+  return laLinkMayChu(u) ? u : '';
+})();
+function linkKetNoi() { // link ngắn: chỉ mã của máy chủ
+  const id = (cfg.url.match(/^https:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec$/) || [])[1];
+  return location.origin + location.pathname + (id ? '#ms=' + id : '#maychu=' + encodeURIComponent(cfg.url));
+}
+async function moLinkKetNoi() {
+  if (!cfg || cfg.cheDo !== 'sheet') return baoLon('Máy này chưa kết nối Google Sheet.', { icon: '🔗' });
+  const l = linkKetNoi(); $('lkChu').textContent = l; $('lkQR').innerHTML = '<div class="mo">⏳</div>'; mo('lkLop');
+  try {
+    if (!window.qrcode) await napThuVien('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js');
+    const q = qrcode(0, 'L'); q.addData(l); q.make(); $('lkQR').innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+  } catch (e) { $('lkQR').innerHTML = '<div class="mo">Không tạo được mã QR (cần mạng). Hãy bấm "Chép link" rồi gửi qua Zalo.</div>'; }
+}
+async function chepLinkKetNoi() {
+  try { await navigator.clipboard.writeText(linkKetNoi()); bao('Đã chép link. Dán vào Zalo / ghi chú để dùng.', 'tot'); }
+  catch (e) { baoLon(linkKetNoi(), { icon: '📋' }); }
+}
+async function ketNoiNhanh() {
+  const pin = $('chaoPinO').value.trim(); if (!pin) return bao('Nhập mã PIN', 'loi');
+  $('cdUrl').value = mayChuSan; $('cdPin').value = pin; await luuKetNoi();
+}
+$('chaoPinO').addEventListener('keydown', e => { if (e.key === 'Enter') ketNoiNhanh(); });
+function moManCaiDat() { cfg = cfg || null; chuyenMan('cd'); $('menu').style.display = ''; moThietLap('ketnoi').then(() => $('cdUrl').focus()); }
 async function luuKetNoi() {
   const url = $('cdUrl').value.trim(), pin = $('cdPin').value.trim();
   if (!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url)) return bao('Đường link phải bắt đầu bằng https://script.google.com/…', 'loi');
   if (!pin) return bao('Nhập mã PIN', 'loi');
   const cu = cfg; cfg = { cheDo: 'sheet', url, pin };
-  try { const kq = await goi('ping', {}); LS.set('th_cfg', cfg); bao('✅ Kết nối thành công: ' + kq.tenCuaHang, 'tot'); await taiLai(true); chuyenMan('ban'); }
+  try {
+    const kq = await goi('ping', {}); LS.set('th_cfg', cfg); mayChuSan = ''; quenPhienBan(); bao('✅ Kết nối thành công: ' + kq.tenCuaHang, 'tot');
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    await taiLai(true); chuyenMan('ban');
+  }
   catch (e) { cfg = cu; bao('Không kết nối được: ' + e.message, 'loi', 7000); }
 }
 async function batDemo() {
   if (cfg && cfg.cheDo === 'sheet' && !(await hoi('Chuyển sang dùng thử?\n(Dữ liệu trên Google Sheet vẫn giữ nguyên, có thể kết nối lại sau)', { icon: '🧪', co: '🧪 Chuyển', khong: '✖ Không' }))) return;
-  cfg = { cheDo: 'demo' }; LS.set('th_cfg', cfg); demoDb = null; taiLai(true).then(() => chuyenMan('ban'));
+  cfg = { cheDo: 'demo' }; LS.set('th_cfg', cfg); demoDb = null; quenPhienBan(); taiLai(true).then(() => chuyenMan('ban'));
   bao('Chế độ dùng thử: đã có sẵn vài mặt hàng mẫu', 'tot', 3500);
 }
 async function luuCuaHang() {
@@ -2003,6 +2192,7 @@ async function luuCuaHang() {
     const kq = await goi('doiCaiDat', d); $('tenCH').textContent = kq.tenCuaHang;
     if (pm && cfg.cheDo === 'sheet') { cfg.pin = pm; LS.set('th_cfg', cfg); bao('Đã đổi PIN. Các máy khác cần nhập PIN mới.', 'tot', 5000); }
     else bao('Đã lưu', 'tot');
+    veTomTat();
   } catch (e) { bao(e.message, 'loi'); }
 }
 
@@ -2012,10 +2202,10 @@ $('trangThai').onclick = () => { taiLai(); guiCho(); };
 $('tenCH').textContent = LS.get('th_ten', 'Quản lý tạp hóa');
 capNhatCho();
 if (laKhach()) vaoCheDoKhach();
-else if (!cfg) chuyenMan('chao');
+else if (!cfg || (mayChuSan && cfg.cheDo !== 'sheet')) { chuyenMan('chao'); if (mayChuSan) { $('chaoPin').hidden = false; $('chaoChon').textContent = ''; setTimeout(() => $('chaoPinO').focus(), 100); } }
 else { chuyenMan('ban'); taiLai(true).then(guiCho); }
-setInterval(() => { if (laKhach()) return; if (cfg && !document.hidden && !document.querySelector('.lop.on') && !gio.length) taiLai(true); if (cho.length) guiCho(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (laKhach()) { giuManHinhSang(); hoiManHinh(); } else if (cfg) taiLai(true); });
+setInterval(() => { if (laKhach() || pinSai) return; if (cfg && !document.hidden && !document.querySelector('.lop.on') && !gio.length) taiLai(true); if (cho.length) guiCho(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (laKhach()) { giuManHinhSang(); hoiManHinh(); } else if (cfg && !pinSai) taiLai(true); });
 </script>
 </body>
 </html>
